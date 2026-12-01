@@ -1,10 +1,17 @@
-# Documentação — @megabrain/cli (Atlas v1)
+# Documentação — @cli_atlas/cli (Atlas v1)
 
 Índice único para leitura por agentes. Todos os caminhos são relativos à raiz deste repositório.
 
+## Links canônicos
+
+- Endpoint MCP: `https://mcp.atlascommand.dev/mcp`
+- Portal (conta, plano e API key): `https://app.atlascommand.dev`
+- Servidor: [`LuizKarlos/atlas`](https://github.com/LuizKarlos/atlas)
+- Guia oficial de onboarding (Claude Code, Codex, Cursor, Hermes): [`README.md`](README.md)
+
 ## Ordem de leitura
 
-1. `README.md` — instalação, comandos e matriz de sub-skills.
+1. `README.md` — onboarding em 3 passos, configuração por cliente, comandos e matriz de sub-skills.
 2. `SPEC.md` — contrato da superfície: 27 tools `atlas.*`, identidade e limites.
 3. `ROADMAP.md` — estado do pacote e cobertura documentada.
 4. `megabrain-surface/SKILL.md` — catálogo completo das 27 tools, aliases, transporte e erros.

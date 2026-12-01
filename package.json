@@ -15,6 +15,7 @@
     "release:pack": "node scripts/package_release.js"
   },
   "keywords": [
+    "atlas",
     "megabrain",
     "mcp",
     "orchestration",
@@ -22,6 +23,14 @@
     "cli"
   ],
   "license": "MIT",
+  "homepage": "https://app.atlascommand.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LuizKarlos/atlas-mcp-skill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LuizKarlos/atlas-mcp-skill/issues"
+  },
   "dependencies": {},
   "files": [
     "bin",

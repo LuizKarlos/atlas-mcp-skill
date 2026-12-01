@@ -24,7 +24,7 @@ Causas:
 
 ## 3. Aberto
 
-- [ ] Publicar o pacote (npm público ainda não existe).
+- [x] Publicar o pacote: `@cli_atlas/cli@4.0.1` no npm público (PR #42); o A/B fixa essa versão.
 - [ ] Pin do commit deste pacote no A/B (`docs/ALPHA_EVALUATION.md` do Atlas) depois do merge.
 - [ ] Próximo par A/B: brief com passo insubstituível (recibo/`chain_verified`). Gate `NO_USE` se A não chamar `atlas.*` de trabalho.
 - [ ] Reduzir o companion a instalador mínimo (SPEC §14): `login`/`status`/`call` de missão saem quando o harness nativo cobrir o call.
