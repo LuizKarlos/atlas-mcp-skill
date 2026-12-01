@@ -9,11 +9,11 @@ const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
 test('INSTALL_NPM', () => {
   assert.match(readme, /Node >=18/);
-  assert.match(readme, /npm install -g @cli_atlas\/cli@4\.0\.1/);
-  assert.match(readme, /MEGABRAIN_ENDPOINT/);
-  assert.match(readme, /megabrain login/);
+  assert.match(readme, /npm install -g @cli_atlas\/cli@4\.1\.0/);
+  assert.match(readme, /ATLAS_ENDPOINT/);
+  assert.match(readme, /atlas login/);
   assert.match(readme, /rollback por reinstalar versão anterior/i);
-  assert.doesNotMatch(readme, /@megabrain\/cli/);
+  assert.doesNotMatch(readme, /@atlas\/cli/);
   assert.doesNotMatch(readme, /\.\/dist\//);
 });
 
@@ -25,6 +25,6 @@ test('INSTALL_SCRIPTS', () => {
 });
 
 test('INSTALL_VERSION', () => {
-  assert.match(readme, /4\.0\.1/);
-  assert.match(readme, /megabrain --version/);
+  assert.match(readme, /4\.1\.0/);
+  assert.match(readme, /atlas --version/);
 });

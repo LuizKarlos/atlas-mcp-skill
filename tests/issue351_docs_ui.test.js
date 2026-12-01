@@ -6,10 +6,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const skill = readFileSync(join(root, 'megabrain-ui/SKILL.md'), 'utf8');
-const tokens = readFileSync(join(root, 'megabrain-ui/references/design-tokens-spec.md'), 'utf8');
-const visual = readFileSync(join(root, 'megabrain-ui/references/visual-tdd-methodology.md'), 'utf8');
-const wcag = readFileSync(join(root, 'megabrain-ui/references/wcag-target-sizes.md'), 'utf8');
+const skill = readFileSync(join(root, 'atlas-ui/SKILL.md'), 'utf8');
+const tokens = readFileSync(join(root, 'atlas-ui/references/design-tokens-spec.md'), 'utf8');
+const visual = readFileSync(join(root, 'atlas-ui/references/visual-tdd-methodology.md'), 'utf8');
+const wcag = readFileSync(join(root, 'atlas-ui/references/wcag-target-sizes.md'), 'utf8');
 const docs = skill + tokens + visual + wcag;
 
 test('DOCS_UI_CONTENT', () => {
@@ -34,7 +34,7 @@ test('DOCS_UI_WCAG_LOCAL', () => {
 });
 
 test('DOCS_UI_CALLS_AND_AST', () => {
-  const calls = [...skill.matchAll(/megabrain call (\S+) '([^']+)'/g)].map(m => ({ tool: m[1], json: JSON.parse(m[2]) }));
+  const calls = [...skill.matchAll(/atlas call (\S+) '([^']+)'/g)].map(m => ({ tool: m[1], json: JSON.parse(m[2]) }));
   assert.ok(calls.length >= 1);
   for (const c of calls) assert.equal(typeof c.json, 'object');
   const cap = calls.find(c => c.tool === 'atlas.complete_upload');
@@ -43,7 +43,7 @@ test('DOCS_UI_CALLS_AND_AST', () => {
   const buf = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
   assert.equal(buf.subarray(0, 4).toString('latin1'), '\x89PNG');
   assert.match(skill, /89 50 4E 47/);
-  const kPath = process.env.MEGABRAIN_KERNEL_SOURCE || '/srv/megabrain-dev/repository/runtime/atlas_mcp_server.py';
+  const kPath = process.env.ATLAS_KERNEL_SOURCE || '/srv/atlas-dev/repository/runtime/atlas_mcp_server.py';
   const sigs = existsSync(kPath)
     ? JSON.parse(execSync('python3 - <<PY\nimport ast, json\ntree = ast.parse(open("' + kPath + '").read())\nprint(json.dumps({n.name: [a.arg for a in n.args.args if a.arg not in ("self",)] for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}))\nPY', { encoding: 'utf8' }))
     : { atlas_complete_upload: ['project_id', 'session_id', 'data_text', 'data_base64', 'data_hex'] };

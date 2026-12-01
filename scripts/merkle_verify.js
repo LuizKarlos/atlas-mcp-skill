@@ -74,7 +74,7 @@ export default verifyLedger;
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
-    console.log(`MegaBrain Merkle Ledger Integrity Verifier
+    console.log(`Atlas Merkle Ledger Integrity Verifier
 
 Usage:
   node scripts/merkle_verify.js [ledger.json]

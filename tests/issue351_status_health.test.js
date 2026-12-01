@@ -11,7 +11,7 @@ test("cli status health classification and exit codes", async () => {
 
   const runCli = (args = []) =>
     new Promise((resolve) => {
-      execFile(process.execPath, ["bin/megabrain.js", "status", "--endpoint", endpoint, ...args], (err, stdout) => {
+      execFile(process.execPath, ["bin/atlas.js", "status", "--endpoint", endpoint, ...args], (err, stdout) => {
         resolve({ code: err ? err.code : 0, stdout: stdout || "" });
       });
     });

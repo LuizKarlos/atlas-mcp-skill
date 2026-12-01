@@ -68,7 +68,7 @@ export default validateDAG;
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
-    console.log(`MegaBrain DAG Validator
+    console.log(`Atlas DAG Validator
 
 Usage:
   node scripts/dag_validator.js [tasks.json]

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
-const binPath = path.join(repoRoot, 'bin', 'megabrain.js');
+const binPath = path.join(repoRoot, 'bin', 'atlas.js');
 const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
 
 function runCliAsync(args, envOverrides = {}) {
@@ -65,7 +65,7 @@ test('1. Permissoes de arquivo credentials.json (0600) e diretorio (0700)', asyn
   }
 });
 
-test('2. Chamadas de bin/megabrain.js com --version, --help, status --json, call atlas.health', async () => {
+test('2. Chamadas de bin/atlas.js com --version, --help, status --json, call atlas.health', async () => {
   // --version, -v, version
   const v1 = await runCliAsync(['--version']);
   assert.equal(v1.status, 0);
@@ -147,7 +147,7 @@ test('2. Chamadas de bin/megabrain.js com --version, --help, status --json, call
     assert.equal(parsedStatus.status, 'HEALTHY');
     assert.equal(parsedStatus.health.mock, true);
 
-    const fRes = await runCliAsync(['status', '--json', '--endpoint', fbEndpoint], { MEGABRAIN_TOKEN: 'secret-agent-token' });
+    const fRes = await runCliAsync(['status', '--json', '--endpoint', fbEndpoint], { ATLAS_TOKEN: 'secret-agent-token' });
     assert.equal(fRes.status, 0);
     JSON.parse(fRes.stdout);
     const healthCall = fbCalls.find(c => c.tool === 'atlas.health');
@@ -158,7 +158,7 @@ test('2. Chamadas de bin/megabrain.js com --version, --help, status --json, call
       'call', 'atlas.health', '{}',
       '--endpoint', mockEndpoint,
       '--json'
-    ], { MEGABRAIN_TOKEN: 'secret-agent-token' });
+    ], { ATLAS_TOKEN: 'secret-agent-token' });
     assert.equal(cRes.status, 0);
     const parsedCall = JSON.parse(cRes.stdout);
     assert.equal(parsedCall.tool, 'atlas.health');
@@ -170,9 +170,9 @@ test('2. Chamadas de bin/megabrain.js com --version, --help, status --json, call
   }
 });
 
-test('3. Fallback e prioridade de variaveis de ambiente MEGABRAIN_TOKEN e MEGABRAIN_ENDPOINT', async () => {
+test('3. Fallback e prioridade de variaveis de ambiente ATLAS_TOKEN e ATLAS_ENDPOINT', async () => {
   const tmpDir = path.join(os.tmpdir(), `mb-prio-${Date.now()}`);
-  const cDir = path.join(tmpDir, 'megabrain');
+  const cDir = path.join(tmpDir, 'atlas');
   fs.mkdirSync(cDir, { recursive: true });
 
   let lastAuth = null;
@@ -207,8 +207,8 @@ test('3. Fallback e prioridade de variaveis de ambiente MEGABRAIN_TOKEN e MEGABR
 
   const envDefaults = {
     XDG_CONFIG_HOME: tmpDir,
-    MEGABRAIN_ENDPOINT: '',
-    MEGABRAIN_TOKEN: '',
+    ATLAS_ENDPOINT: '',
+    ATLAS_TOKEN: '',
   };
 
   try {
@@ -216,8 +216,8 @@ test('3. Fallback e prioridade de variaveis de ambiente MEGABRAIN_TOKEN e MEGABR
     // Caso 1: Apenas arquivo configurado -> deve usar fileEndpoint
     const s1 = await runCliAsync(['status', '--json'], {
       ...envDefaults,
-      MEGABRAIN_ENDPOINT: '',
-      MEGABRAIN_TOKEN: '',
+      ATLAS_ENDPOINT: '',
+      ATLAS_TOKEN: '',
     });
     assert.equal(s1.status, 0);
     const p1 = JSON.parse(s1.stdout || '{}');
@@ -227,28 +227,28 @@ test('3. Fallback e prioridade de variaveis de ambiente MEGABRAIN_TOKEN e MEGABR
     const envEndpoint = `http://127.0.0.1:${port}/env-mcp`;
     const s2 = await runCliAsync(['status', '--json'], {
       ...envDefaults,
-      MEGABRAIN_ENDPOINT: envEndpoint,
+      ATLAS_ENDPOINT: envEndpoint,
     });
     assert.equal(s2.status, 0);
     const p2 = JSON.parse(s2.stdout || '{}');
-    assert.equal(p2.endpoint, envEndpoint, 'MEGABRAIN_ENDPOINT must override credentials.json');
+    assert.equal(p2.endpoint, envEndpoint, 'ATLAS_ENDPOINT must override credentials.json');
 
     // Caso 3: Flag --endpoint -> deve sobrepor Env var e arquivo
     const flagEndpoint = `http://127.0.0.1:${port}/flag-mcp`;
     const s3 = await runCliAsync(['status', '--json', '--endpoint', flagEndpoint], {
       ...envDefaults,
-      MEGABRAIN_ENDPOINT: envEndpoint,
+      ATLAS_ENDPOINT: envEndpoint,
     });
     assert.equal(s3.status, 0);
     const p3 = JSON.parse(s3.stdout || '{}');
-    assert.equal(p3.endpoint, flagEndpoint, '--endpoint flag must override MEGABRAIN_ENDPOINT and credentials.json');
+    assert.equal(p3.endpoint, flagEndpoint, '--endpoint flag must override ATLAS_ENDPOINT and credentials.json');
 
     // 3b. Prioridade de Token:
     // Caso 1: Apenas arquivo configurado -> deve enviar fileToken
     lastAuth = null;
     const c1 = await runCliAsync(['call', 'atlas.health', '{}', '--endpoint', mockEndpoint, '--json'], {
       ...envDefaults,
-      MEGABRAIN_TOKEN: '',
+      ATLAS_TOKEN: '',
     });
     assert.equal(c1.status, 0);
     assert.equal(lastAuth, `Bearer ${fileToken}`, 'Fallback to credentials.json token');
@@ -257,26 +257,26 @@ test('3. Fallback e prioridade de variaveis de ambiente MEGABRAIN_TOKEN e MEGABR
     lastAuth = null;
     const c2 = await runCliAsync(['call', 'atlas.health', '{}', '--endpoint', mockEndpoint, '--json'], {
       ...envDefaults,
-      MEGABRAIN_TOKEN: 'token-from-env',
+      ATLAS_TOKEN: 'token-from-env',
     });
     assert.equal(c2.status, 0);
-    assert.equal(lastAuth, 'Bearer token-from-env', 'MEGABRAIN_TOKEN must override credentials.json token');
+    assert.equal(lastAuth, 'Bearer token-from-env', 'ATLAS_TOKEN must override credentials.json token');
 
     // Caso 3: Flag --token rejeitada
     const c3 = await runCliAsync(['call', 'test', '{}', '--endpoint', mockEndpoint, '--token', 'token-from-flag', '--json'], {
       ...envDefaults,
-      MEGABRAIN_TOKEN: 'token-from-env',
+      ATLAS_TOKEN: 'token-from-env',
     });
     assert.equal(c3.status, 1);
     assert.ok(!c3.stderr.includes('token-from-flag'));
 
     // 3c. Preservacao de endpoint customizado durante login sem --endpoint
-    const l1 = await runCliAsync(['login', '--json'], { ...envDefaults, MEGABRAIN_TOKEN: 'another-token', MEGABRAIN_ENDPOINT: '' });
+    const l1 = await runCliAsync(['login', '--json'], { ...envDefaults, ATLAS_TOKEN: 'another-token', ATLAS_ENDPOINT: '' });
     assert.equal(l1.status, 0);
     const credContent = JSON.parse(fs.readFileSync(path.join(cDir, 'credentials.json'), 'utf8'));
     assert.equal(credContent.token, 'another-token');
     assert.equal(credContent.endpoint, fileEndpoint, 'login command without --endpoint must NOT clobber custom endpoint');
-    const noTok = await runCliAsync(['login'], { ...envDefaults, MEGABRAIN_TOKEN: '', XDG_CONFIG_HOME: path.join(tmpDir, 'nc') });
+    const noTok = await runCliAsync(['login'], { ...envDefaults, ATLAS_TOKEN: '', XDG_CONFIG_HOME: path.join(tmpDir, 'nc') });
     assert.ok(noTok.status === 1 && !fs.existsSync(path.join(tmpDir, 'nc')));
   } finally {
     server.close();
@@ -306,12 +306,12 @@ test('5. Suporte nativo a .env local no CLI sem dependencias externas', async ()
   if (typeof process.loadEnvFile !== 'function') return;
   const tmpDir = path.join(os.tmpdir(), `mb-env-${Date.now()}`);
   fs.mkdirSync(tmpDir, { recursive: true });
-  fs.writeFileSync(path.join(tmpDir, '.env'), 'MEGABRAIN_ENDPOINT=https://custom-test.local/mcp\n');
+  fs.writeFileSync(path.join(tmpDir, '.env'), 'ATLAS_ENDPOINT=https://custom-test.local/mcp\n');
   try {
     const res = await new Promise((resolve) => {
       const env = { ...process.env, NODE_OPTIONS: '--import data:text/javascript,globalThis.fetch=async()=>new%20Response(JSON.stringify({status:%22ok%22}))' };
-      delete env.MEGABRAIN_ENDPOINT;
-      delete env.MEGABRAIN_TOKEN;
+      delete env.ATLAS_ENDPOINT;
+      delete env.ATLAS_TOKEN;
       const child = spawn(process.execPath, [binPath, 'status', '--json'], { env, cwd: tmpDir });
       let stdout = '';
       child.stdout.on('data', d => { stdout += d; });
@@ -325,17 +325,17 @@ test('5. Suporte nativo a .env local no CLI sem dependencias externas', async ()
   }
 });
 
-test('6. setup --write-mcp grava megabrain.mcp.json sem token plaintext', async () => {
+test('6. setup --write-mcp grava atlas.mcp.json sem token plaintext', async () => {
   const tmp = path.join(os.tmpdir(), `mb-setup-${Date.now()}`);
-  const cfg = path.join(tmp, 'megabrain.mcp.json');
+  const cfg = path.join(tmp, 'atlas.mcp.json');
   try {
-    const r1 = await runCliAsync(['setup', '--dest', tmp, '--endpoint', 'http://127.0.0.1:65534', '--json'], { MEGABRAIN_TOKEN: 'sec1' });
+    const r1 = await runCliAsync(['setup', '--dest', tmp, '--endpoint', 'http://127.0.0.1:65534', '--json'], { ATLAS_TOKEN: 'sec1' });
     assert.equal(fs.existsSync(cfg), false);
-    const r2 = await runCliAsync(['setup', '--dest', tmp, '--write-mcp', '--endpoint', 'http://127.0.0.1:65534', '--json'], { MEGABRAIN_TOKEN: 'sec1' });
+    const r2 = await runCliAsync(['setup', '--dest', tmp, '--write-mcp', '--endpoint', 'http://127.0.0.1:65534', '--json'], { ATLAS_TOKEN: 'sec1' });
     assert.equal(fs.existsSync(cfg), true);
     const data = JSON.parse(fs.readFileSync(cfg, 'utf8'));
     assert.equal(data.mcpServers.atlas.url, 'http://127.0.0.1:65534');
-    assert.equal(data.mcpServers.atlas.headers.Authorization, 'Bearer ${MEGABRAIN_TOKEN}');
+    assert.equal(data.mcpServers.atlas.headers.Authorization, 'Bearer ${ATLAS_TOKEN}');
     assert.ok(!r1.stdout.includes('sec1') && !r2.stdout.includes('sec1') && !JSON.stringify(data).includes('sec1'));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -344,7 +344,7 @@ test('6. setup --write-mcp grava megabrain.mcp.json sem token plaintext', async 
 
 test('7. login com endpoint invalido falha e preserva credentials.json inalterado', async () => {
   const tmpDir = path.join(os.tmpdir(), `mb-login-atomic-${Date.now()}`);
-  const cDir = path.join(tmpDir, 'megabrain');
+  const cDir = path.join(tmpDir, 'atlas');
   const credFile = path.join(cDir, 'credentials.json');
   fs.mkdirSync(cDir, { recursive: true, mode: 0o700 });
   const initialContent = JSON.stringify({ token: 'old-token', endpoint: 'https://mcp.atlascommand.dev/mcp' }, null, 2) + '\n';
@@ -352,7 +352,7 @@ test('7. login com endpoint invalido falha e preserva credentials.json inalterad
   try {
     const res = await runCliAsync(['login', '--endpoint', 'not_a_valid_url'], {
       XDG_CONFIG_HOME: tmpDir,
-      MEGABRAIN_TOKEN: 'new-token',
+      ATLAS_TOKEN: 'new-token',
     });
     assert.equal(res.status, 1);
     assert.ok(!res.stderr.includes('new-token'));

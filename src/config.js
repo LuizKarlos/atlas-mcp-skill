@@ -5,8 +5,8 @@ import os from "node:os";
 // ponytail: sync fs operations for CLI config; upgrade to async if integrated into high-concurrency daemon
 export function getConfigDir() {
   return process.env.XDG_CONFIG_HOME
-    ? path.join(process.env.XDG_CONFIG_HOME, "megabrain")
-    : path.join(os.homedir(), ".config", "megabrain");
+    ? path.join(process.env.XDG_CONFIG_HOME, "atlas")
+    : path.join(os.homedir(), ".config", "atlas");
 }
 
 export function getConfigFile() {
@@ -15,7 +15,12 @@ export function getConfigFile() {
 
 export function loadConfig() {
   try {
-    const file = getConfigFile();
+    let file = getConfigFile();
+    if (!fs.existsSync(file)) {
+      // ponytail: legacy credentials path from <=4.0.x; drop when 4.0 installs are gone
+      const legacy = path.join(path.dirname(getConfigDir()), "megabrain", "credentials.json");
+      if (fs.existsSync(legacy)) file = legacy;
+    }
     if (!fs.existsSync(file)) return {};
     return JSON.parse(fs.readFileSync(file, "utf8"));
   } catch {
@@ -74,7 +79,7 @@ export function saveConfig(data) {
 }
 
 export function getToken() {
-  return process.env.MEGABRAIN_TOKEN || loadConfig().token || null;
+  return process.env.ATLAS_TOKEN || process.env.MEGABRAIN_TOKEN || loadConfig().token || null;
 }
 
 export function setToken(token) {
@@ -82,7 +87,7 @@ export function setToken(token) {
 }
 
 export function getEndpoint() {
-  const envEndpoint = process.env.MEGABRAIN_ENDPOINT;
+  const envEndpoint = process.env.ATLAS_ENDPOINT || process.env.MEGABRAIN_ENDPOINT;
   if (typeof envEndpoint === "string" && envEndpoint.trim()) return validateEndpoint(envEndpoint);
   const stored = loadConfig().endpoint;
   if (stored !== undefined && stored !== null) {

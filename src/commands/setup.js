@@ -6,19 +6,19 @@ import { checkHealth, listTools } from "../client.js";
 import { getEndpoint, getToken, validateEndpoint } from "../config.js";
 
 const SKILLS = [
-  "megabrain-orchestrate",
-  "megabrain-pipeline",
-  "megabrain-review",
-  "megabrain-audit",
-  "megabrain-context",
-  "megabrain-ui",
-  "megabrain-surface"
+  "atlas-orchestrate",
+  "atlas-pipeline",
+  "atlas-review",
+  "atlas-audit",
+  "atlas-context",
+  "atlas-ui",
+  "atlas-surface"
 ];
 
 // ponytail: synchronous copy and unary probe; upgrade to async workers when syncing >50 skills
 export async function run({ positionals = [], flags = {} } = {}) {
   if (flags?.help) {
-    console.log("Usage: megabrain setup [--dest <path>] [--endpoint <url>] [--json]");
+    console.log("Usage: atlas setup [--dest <path>] [--endpoint <url>] [--json]");
     return;
   }
 
@@ -45,7 +45,7 @@ export async function run({ positionals = [], flags = {} } = {}) {
     harnesses.push(".cursor");
     const rulesDir = path.join(cursorDir, "rules");
     fs.mkdirSync(rulesDir, { recursive: true });
-    const rulePath = path.join(rulesDir, "megabrain.mdc");
+    const rulePath = path.join(rulesDir, "atlas.mdc");
     if (!fs.existsSync(rulePath)) fs.writeFileSync(rulePath, "# Atlas Rules\nUse Atlas MCP tools (atlas.*).\n");
   }
   if (fs.existsSync(path.join(process.cwd(), ".vscode"))) harnesses.push(".vscode");
@@ -55,11 +55,11 @@ export async function run({ positionals = [], flags = {} } = {}) {
     mcpServers: {
       atlas: {
         url: endpoint,
-        headers: token ? { Authorization: "Bearer ${MEGABRAIN_TOKEN}" } : {}
+        headers: token ? { Authorization: "Bearer ${ATLAS_TOKEN}" } : {}
       }
     }
   };
-  if (flags?.["write-mcp"] || flags?.writeMcp) fs.writeFileSync(path.join(destDir, "megabrain.mcp.json"), JSON.stringify(mcpConfig, null, 2) + "\n");
+  if (flags?.["write-mcp"] || flags?.writeMcp) fs.writeFileSync(path.join(destDir, "atlas.mcp.json"), JSON.stringify(mcpConfig, null, 2) + "\n");
 
   const nodeMajor = parseInt(process.versions.node.split(".")[0], 10);
   const nodeOk = nodeMajor >= 18;
@@ -70,7 +70,7 @@ export async function run({ positionals = [], flags = {} } = {}) {
       (["READY", "HEALTHY", "OK"].includes(rawStatus) || (rawStatus === "" && (health.ready === true || health.ok === true)));
   }
 
-  const explicitToken = flags?.token || process.env.MEGABRAIN_TOKEN;
+  const explicitToken = flags?.token || process.env.ATLAS_TOKEN;
   let connected = false;
   const start = Date.now();
   try {
@@ -94,7 +94,7 @@ export async function run({ positionals = [], flags = {} } = {}) {
   if (flags?.json) {
     console.log(JSON.stringify(report));
   } else {
-    console.log(`MegaBrain Setup: ${report.status.toUpperCase()}`);
+    console.log(`Atlas Setup: ${report.status.toUpperCase()}`);
     console.log(`- Node.js: ${process.version} (${nodeOk ? "OK" : "Requires >= 18"})`);
     console.log(`- Connectivity: ${connected ? "Connected" : "Offline"} (${latencyMs}ms) to ${endpoint}`);
     console.log(`- Installed ${installed.length} items to ${destDir}`);

@@ -5,9 +5,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const skill = readFileSync(join(root, 'megabrain-context/SKILL.md'), 'utf8');
-const ast = readFileSync(join(root, 'megabrain-context/references/ast-virtualization.md'), 'utf8');
-const openapi = readFileSync(join(root, 'megabrain-context/references/openapi-contract-synthesis.md'), 'utf8');
+const skill = readFileSync(join(root, 'atlas-context/SKILL.md'), 'utf8');
+const ast = readFileSync(join(root, 'atlas-context/references/ast-virtualization.md'), 'utf8');
+const openapi = readFileSync(join(root, 'atlas-context/references/openapi-contract-synthesis.md'), 'utf8');
 const docs = skill + ast + openapi;
 
 test('DOCS_CTX_OUTLINE', () => {
@@ -30,7 +30,7 @@ test('DOCS_CTX_NO_PROMISE', () => {
   assert.doesNotMatch(openapi, /call synthesize_backend_contract --operation_id/);
   assert.doesNotMatch(skill, /<3k/);
   assert.match(skill, /Sintaxes exercitadas/);
-  const calls = [...skill.matchAll(/megabrain call (\S+) '([^']+)'/g)].map(m => ({ tool: m[1], json: JSON.parse(m[2]) }));
+  const calls = [...skill.matchAll(/atlas call (\S+) '([^']+)'/g)].map(m => ({ tool: m[1], json: JSON.parse(m[2]) }));
   assert.ok(calls.length >= 2);
   for (const c of calls) {
     assert.equal(typeof c.json, 'object');

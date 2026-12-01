@@ -15,7 +15,7 @@ Causas:
 
 ## 2. Feito nesta fatia
 
-- [x] Catálogo das 27 tools `atlas.*` em `megabrain-surface`.
+- [x] Catálogo das 27 tools `atlas.*` em `atlas-surface`.
 - [x] Fluxo `health → project → manifest → mission → claim → upload → request_verification → get_verification → submit → export_evidence`.
 - [x] Identidade canônica: `USER` / `ADMIN`. Sem roles Atlas (`mission_compiler`, etc.).
 - [x] Sem aliases `megabrain.*`. Sem `grant_approval`, checkpoint, swarm, AST/UI no servidor.
@@ -25,6 +25,7 @@ Causas:
 ## 3. Aberto
 
 - [x] Publicar o pacote: `@cli_atlas/cli@4.0.1` no npm público (PR #42); o A/B fixa essa versão.
+- [ ] Publicar `@cli_atlas/cli@4.1.0` sincronizado ao servidor v3.1.40 (`697202c1`): `allow_sensitive_files`, Red → Green, boletim auditado e invariantes do adapter.
 - [ ] Pin do commit deste pacote no A/B (`docs/ALPHA_EVALUATION.md` do Atlas) depois do merge.
 - [ ] Próximo par A/B: brief com passo insubstituível (recibo/`chain_verified`). Gate `NO_USE` se A não chamar `atlas.*` de trabalho.
 - [ ] Reduzir o companion a instalador mínimo (SPEC §14): `login`/`status`/`call` de missão saem quando o harness nativo cobrir o call.

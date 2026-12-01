@@ -14,11 +14,11 @@ import { getContrastRatio } from '../scripts/wcag_check.js';
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 
 test('CLI Execution & Version', () => {
-  const binPath = join(repoRoot, 'bin', 'megabrain.js');
+  const binPath = join(repoRoot, 'bin', 'atlas.js');
   const stdout = execFileSync(process.execPath, [binPath, '--version'], { encoding: 'utf8' }).trim();
   const pkg = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'));
   assert.equal(pkg.name, '@cli_atlas/cli');
-  assert.equal(pkg.version, '4.0.1');
+  assert.equal(pkg.version, '4.1.0');
   assert.equal(stdout, pkg.version);
 });
 
@@ -77,12 +77,12 @@ test('WCAG Checker Script', () => {
 
 test('Semantic Skills Discovery Oracle', () => {
   const skills = [
-    'megabrain-ui',
-    'megabrain-context',
-    'megabrain-audit',
-    'megabrain-review',
-    'megabrain-pipeline',
-    'megabrain-orchestrate',
+    'atlas-ui',
+    'atlas-context',
+    'atlas-audit',
+    'atlas-review',
+    'atlas-pipeline',
+    'atlas-orchestrate',
   ];
 
   for (const skill of skills) {
@@ -103,7 +103,7 @@ test('Semantic Skills Discovery Oracle', () => {
 });
 
 const OWNER = ['Luiz', 'Karlos'].join('');
-const LEGACY_REPO = `${OWNER}/megabrain`;
+const LEGACY_REPO = `${OWNER}/megabrain`; // historical repo name; must stay flagged
 const OFFICIAL_LINK = new RegExp(`(?<![A-Za-z0-9_-])${OWNER}/atlas(?:-mcp-skill)?(?![A-Za-z0-9_-])`, 'g');
 
 // The personal name is allowed only inside the two official repositories.

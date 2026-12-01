@@ -14,7 +14,7 @@ const CANONICAL = [
 ];
 
 function extractCalls(markdown) {
-  const pattern = /megabrain call ([\w.]+) '([^']+)'/g;
+  const pattern = /atlas call ([\w.]+) '([^']+)'/g;
   const calls = {};
   for (const match of markdown.matchAll(pattern)) {
     calls[match[1]] = JSON.parse(match[2]);
@@ -23,12 +23,10 @@ function extractCalls(markdown) {
 }
 
 test("atlas surface catalog 27/27", () => {
-  const fullDoc = fs.readFileSync("megabrain-surface/SKILL.md", "utf8");
+  const fullDoc = fs.readFileSync("atlas-surface/SKILL.md", "utf8");
   const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-  assert.ok(pkg.files && pkg.files.includes("megabrain-surface"));
-  assert.ok(!fullDoc.includes("megabrain call megabrain.recommend"));
-  assert.ok(!fullDoc.includes("megabrain call megabrain.infer"));
-  assert.ok(!fullDoc.includes("megabrain call megabrain.orchestrate"));
+  assert.ok(pkg.files && pkg.files.includes("atlas-surface"));
+  assert.ok(!fullDoc.includes("megabrain call"));
   const calls = extractCalls(fullDoc.split("## Aliases underscore")[0]);
   for (const tool of CANONICAL) {
     assert.ok(tool in calls, "missing call " + tool);
@@ -43,7 +41,7 @@ test("atlas surface catalog 27/27", () => {
 });
 
 test("atlas surface aliases 27/27", () => {
-  const fullDoc = fs.readFileSync("megabrain-surface/SKILL.md", "utf8");
+  const fullDoc = fs.readFileSync("atlas-surface/SKILL.md", "utf8");
   const aliasSection = fullDoc.split("## Aliases underscore — 27/27")[1];
   assert.ok(aliasSection, "alias section exists");
   const pairs = [...aliasSection.matchAll(/(atlas\.([a-z0-9_]+))\s*->\s*(atlas_([a-z0-9_]+))/g)];
@@ -57,7 +55,7 @@ test("atlas surface aliases 27/27", () => {
     assert.equal(alias, `atlas_${canonical.slice("atlas.".length)}`);
     assert.equal(alias, `atlas_${canonTool}`);
   }
-  const exampleMatch = aliasSection.match(/megabrain call (atlas_health)\s*'([^']+)'/);
+  const exampleMatch = aliasSection.match(/atlas call (atlas_health)\s*'([^']+)'/);
   assert.ok(exampleMatch, "example call exists");
   assert.deepEqual(JSON.parse(exampleMatch[2]), {});
   assert.ok(aliasSection.includes("atlas."), "mentions atlas. rejection");
@@ -66,25 +64,25 @@ test("atlas surface aliases 27/27", () => {
 });
 
 test("atlas surface resources empty", () => {
-  const fullDoc = fs.readFileSync("megabrain-surface/SKILL.md", "utf8");
+  const fullDoc = fs.readFileSync("atlas-surface/SKILL.md", "utf8");
   const resourceSection = fullDoc.split("## Resources — parte 4")[1];
   assert.ok(resourceSection, "resource section exists");
   assert.match(resourceSection, /não publica resources/i);
-  assert.match(resourceSection, /megabrain call[\s\S]*?NAO le[\s\S]*?resources/i);
+  assert.match(resourceSection, /atlas call[\s\S]*?NAO le[\s\S]*?resources/i);
   assert.match(resourceSection, /POST \/mcp.*Bearer/i);
 });
 
 test("atlas surface prompts empty", () => {
-  const fullDoc = fs.readFileSync("megabrain-surface/SKILL.md", "utf8");
+  const fullDoc = fs.readFileSync("atlas-surface/SKILL.md", "utf8");
   const section = fullDoc.split("## Prompts — parte 5")[1];
   assert.ok(section, "prompts section exists");
   assert.match(section, /não publica prompts/i);
-  assert.match(section, /megabrain call[\s\S]*?NAO executa[\s\S]*?prompts/i);
+  assert.match(section, /atlas call[\s\S]*?NAO executa[\s\S]*?prompts/i);
   assert.match(section, /POST \/mcp.*Bearer/i);
 });
 
 test("atlas identity USER/ADMIN not six roles", () => {
-  const fullDoc = fs.readFileSync("megabrain-surface/SKILL.md", "utf8");
+  const fullDoc = fs.readFileSync("atlas-surface/SKILL.md", "utf8");
   const section = fullDoc.split("## Identidade (substitui Roles)")[1].split("## Transportes e autenticação")[0];
   assert.ok(section, "identity section exists");
   assert.match(section, /`USER`/);
@@ -95,7 +93,7 @@ test("atlas identity USER/ADMIN not six roles", () => {
 });
 
 test("atlas surface transports and authentication", () => {
-  const doc = fs.readFileSync("megabrain-surface/SKILL.md", "utf8");
+  const doc = fs.readFileSync("atlas-surface/SKILL.md", "utf8");
   const sec = doc.split("## Transportes e autenticação")[1];
   assert.ok(sec, "section Transportes e autenticação exists");
   assert.match(sec, /Streamable HTTP[\s\S]*?POST \/mcp/);
@@ -123,13 +121,13 @@ test("atlas surface transports and authentication", () => {
   assert.ok(payload.params?._meta?.["io.modelcontextprotocol/clientCapabilities"]);
   assert.ok(payload.params?._meta?.["io.modelcontextprotocol/clientInfo"]);
   const curlBlock = sec.match(/```bash\n([\s\S]*?)```/)?.[1] || "";
-  assert.ok(curlBlock.includes("Bearer ${MEGABRAIN_TOKEN}"));
+  assert.ok(curlBlock.includes("Bearer ${ATLAS_TOKEN}"));
   assert.ok(!curlBlock.includes("MEG...KEN"));
   assert.ok(!curlBlock.includes("\\${"));
 });
 
 test("atlas surface observability", () => {
-  const doc = fs.readFileSync("megabrain-surface/SKILL.md", "utf8");
+  const doc = fs.readFileSync("atlas-surface/SKILL.md", "utf8");
   const sec = doc.split("## Observabilidade")[1];
   assert.ok(sec, "observability section exists");
   const section = sec.split("### Notificações de progresso")[0];
@@ -137,10 +135,10 @@ test("atlas surface observability", () => {
   assert.match(section, /sem auth/);
   assert.doesNotMatch(section, /auth obrigat[oó]ria/i);
   for (const m of [
-    "megabrain_tool_calls_total", "megabrain_arm_calls_total", "megabrain_errors_total",
-    "megabrain_tool_errors_total", "megabrain_tool_duration_seconds_bucket",
-    "megabrain_tool_duration_seconds_sum", "megabrain_tool_duration_seconds_count",
-    "megabrain_tool_duration_seconds_total"
+    "atlas_tool_calls_total", "atlas_arm_calls_total", "atlas_errors_total",
+    "atlas_tool_errors_total", "atlas_tool_duration_seconds_bucket",
+    "atlas_tool_duration_seconds_sum", "atlas_tool_duration_seconds_count",
+    "atlas_tool_duration_seconds_total"
   ]) {
     assert.ok(sec.includes(m), "missing metric " + m);
   }
@@ -159,7 +157,7 @@ test("atlas surface observability", () => {
 });
 
 test("atlas surface error contract", async () => {
-  const doc = fs.readFileSync("megabrain-surface/SKILL.md", "utf8");
+  const doc = fs.readFileSync("atlas-surface/SKILL.md", "utf8");
   const sec = doc.split("## Contrato de erro")[1];
   assert.ok(sec, "error contract section exists");
   const codes = [
@@ -190,7 +188,7 @@ test("test_mcp_surface_coverage_closure", async () => {
   const { execSync } = await import("node:child_process");
   assert.equal(CANONICAL.length, 27, "27 tools no manifest canonical");
   const files = fs.readdirSync(".", { recursive: true }).filter((f) => f.endsWith(".md") && !f.includes("node_modules"));
-  const regex = /megabrain call (atlas[._][a-z0-9_]+) '([^']+)'/g;
+  const regex = /atlas call (atlas[._][a-z0-9_]+) '([^']+)'/g;
   const found = new Map();
   for (const file of files) {
     const text = fs.readFileSync(file, "utf8");
@@ -205,7 +203,7 @@ test("test_mcp_surface_coverage_closure", async () => {
     assert.ok(found.has(tool), "tool ausente nos docs: " + tool);
   }
   assert.equal(found.size, 27, "27/27 presentes");
-  const kPath = process.env.MEGABRAIN_KERNEL_SOURCE || "/srv/megabrain-dev/repository/runtime/atlas_mcp_server.py";
+  const kPath = process.env.ATLAS_KERNEL_SOURCE || "/srv/atlas-dev/repository/runtime/atlas_mcp_server.py";
   if (fs.existsSync(kPath)) {
     const py = 'python3 - <<PY\nimport ast, json, re\ntree = ast.parse(open("' + kPath + '").read())\nsigs = {}\nfor n in ast.walk(tree):\n    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("atlas_"):\n        sigs[n.name] = [a.arg for a in n.args.args if a.arg not in ("self",)]\nprint(json.dumps(sigs))\nPY';
     const sigs = JSON.parse(execSync(py, { encoding: "utf8" }));
@@ -223,7 +221,7 @@ test("test_mcp_surface_coverage_closure", async () => {
       }
     }
   }
-  const surfaceSkill = fs.readFileSync("megabrain-surface/SKILL.md", "utf8");
+  const surfaceSkill = fs.readFileSync("atlas-surface/SKILL.md", "utf8");
   for (const topic of ["resources", "prompts", "transports", "metrics", "errors"]) {
     assert.ok(new RegExp(topic, "i").test(surfaceSkill), "SKILL deve cobrir " + topic);
   }

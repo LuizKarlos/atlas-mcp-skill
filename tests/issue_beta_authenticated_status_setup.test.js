@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
 
-const BIN = path.resolve("bin/megabrain.js");
+const BIN = path.resolve("bin/atlas.js");
 
 test("authenticated status and setup exit non-zero on 401 and 0 on valid token", async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "s11-"));
@@ -34,7 +34,7 @@ test("authenticated status and setup exit non-zero on 401 and 0 on valid token",
       execFile(
         process.execPath,
         [BIN, cmd, "--endpoint", endpoint, ...(cmd === "setup" ? ["--dest", tmp] : []), "--json"],
-        { env: { ...process.env, XDG_CONFIG_HOME: tmp, MEGABRAIN_TOKEN: token } },
+        { env: { ...process.env, XDG_CONFIG_HOME: tmp, ATLAS_TOKEN: token } },
         (err) => resolve(err ? (err.code ?? 1) : 0)
       );
     });

@@ -4,7 +4,7 @@ import { getEndpoint } from "../config.js";
 // ponytail: unary health ping; upgrade to full telemetry snapshot when dashboard ready
 export async function run({ flags = {} }) {
   const endpoint = flags.endpoint || getEndpoint();
-  const explicitToken = flags.token || process.env.MEGABRAIN_TOKEN;
+  const explicitToken = flags.token || process.env.ATLAS_TOKEN;
   const health = await checkHealth({ endpoint, token: explicitToken });
   const rawStatus = typeof health?.status === "string" ? health.status.toUpperCase() : "";
   let isOk = Boolean(health) && !health.isError && health.ready !== false && health.kernel_ready !== false && health.ok !== false &&

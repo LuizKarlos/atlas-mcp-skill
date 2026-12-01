@@ -9,7 +9,7 @@ import http from "node:http";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const BIN = join(__dirname, "..", "bin", "megabrain.js");
+const BIN = join(__dirname, "..", "bin", "atlas.js");
 
 function runSetup(dest, extra, env) {
   return spawnSync(process.execPath, [BIN, "setup", "--json", "--dest", dest, ...extra], {
@@ -22,12 +22,12 @@ function runSetup(dest, extra, env) {
 test("SETUP_DEGRADED_EXIT", () => {
   const dest = fs.mkdtempSync(join(os.tmpdir(), "mb376-"));
   try {
-    const result = runSetup(dest, ["--endpoint", "http://127.0.0.1:1"], { MEGABRAIN_TOKEN: "sec-offline" });
+    const result = runSetup(dest, ["--endpoint", "http://127.0.0.1:1"], { ATLAS_TOKEN: "sec-offline" });
     assert.notEqual(result.status, 0);
     const parsed = JSON.parse(result.stdout);
     assert.equal(parsed.status, "degraded");
     assert.equal(parsed.connectivity.connected, false);
-    assert.equal(fs.existsSync(join(dest, "megabrain.mcp.json")), false);
+    assert.equal(fs.existsSync(join(dest, "atlas.mcp.json")), false);
     assert.ok(!result.stdout.includes("sec-offline"));
   } finally {
     fs.rmSync(dest, { recursive: true, force: true });
@@ -37,12 +37,12 @@ test("SETUP_DEGRADED_EXIT", () => {
 test("SETUP_WRITE_MCP_NO_SECRET", () => {
   const dest = fs.mkdtempSync(join(os.tmpdir(), "mb376w-"));
   try {
-    const result = runSetup(dest, ["--write-mcp", "--endpoint", "http://127.0.0.1:1"], { MEGABRAIN_TOKEN: "sec-write" });
+    const result = runSetup(dest, ["--write-mcp", "--endpoint", "http://127.0.0.1:1"], { ATLAS_TOKEN: "sec-write" });
     assert.notEqual(result.status, 0);
-    const cfg = join(dest, "megabrain.mcp.json");
+    const cfg = join(dest, "atlas.mcp.json");
     assert.equal(fs.existsSync(cfg), true);
     const data = JSON.parse(fs.readFileSync(cfg, "utf8"));
-    assert.equal(data.mcpServers.atlas.headers.Authorization, "Bearer ${MEGABRAIN_TOKEN}");
+    assert.equal(data.mcpServers.atlas.headers.Authorization, "Bearer ${ATLAS_TOKEN}");
     assert.ok(!result.stdout.includes("sec-write"));
     assert.ok(!JSON.stringify(data).includes("sec-write"));
   } finally {

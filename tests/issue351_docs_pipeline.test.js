@@ -5,17 +5,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const skill = readFileSync(join(root, 'megabrain-pipeline/SKILL.md'), 'utf8');
-const heal = readFileSync(join(root, 'megabrain-pipeline/references/auto-healing-patterns.md'), 'utf8');
-const dag = readFileSync(join(root, 'megabrain-pipeline/references/dag-decomposition-rules.md'), 'utf8');
-const waves = readFileSync(join(root, 'megabrain-pipeline/references/topological-waves.md'), 'utf8');
+const skill = readFileSync(join(root, 'atlas-pipeline/SKILL.md'), 'utf8');
+const heal = readFileSync(join(root, 'atlas-pipeline/references/auto-healing-patterns.md'), 'utf8');
+const dag = readFileSync(join(root, 'atlas-pipeline/references/dag-decomposition-rules.md'), 'utf8');
+const waves = readFileSync(join(root, 'atlas-pipeline/references/topological-waves.md'), 'utf8');
 const docs = skill + heal + dag + waves;
 
 function extractCalls(markdown) {
   const blocks = [...markdown.matchAll(/```bash\n([\s\S]*?)```/g)];
   const calls = [];
   for (const b of blocks) {
-    for (const m of b[1].matchAll(/megabrain\s+call\s+([\w.]+)\s+'([^']+)'/g)) {
+    for (const m of b[1].matchAll(/atlas\s+call\s+([\w.]+)\s+'([^']+)'/g)) {
       const parsed = JSON.parse(m[2]);
       assert.equal(typeof parsed, 'object');
       assert.notEqual(parsed, null);

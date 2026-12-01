@@ -61,7 +61,7 @@ const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(imp
 if (isMain) {
   const args = process.argv.slice(2);
   if (args.includes('--help') || args.includes('-h')) {
-    console.log(`MegaBrain WCAG 2.1 Checker
+    console.log(`Atlas WCAG 2.1 Checker
 
 Usage: node scripts/wcag_check.js --fg="#000" --bg="#fff" [--width=44] [--height=44] [--json]
 Flags: --fg=<hex>, --bg=<hex>, --width=<px>, --height=<px>, --json, --help`);

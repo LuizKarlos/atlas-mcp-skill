@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { validateToolName } from "../src/commands/call.js";
 
-const BIN = fileURLToPath(new URL("../bin/megabrain.js", import.meta.url));
+const BIN = fileURLToPath(new URL("../bin/atlas.js", import.meta.url));
 
 function runCli(args) {
   return spawnSync(process.execPath, [BIN, ...args], { encoding: "utf8" });
@@ -16,7 +16,7 @@ function assertRejected(result, message) {
   assert.doesNotMatch(result.stderr, /HTTP \d{3}/, "must fail before reaching the network");
 }
 
-test("CALL_REJECT_BARE: bare tool name without megabrain. prefix is rejected", () => {
+test("CALL_REJECT_BARE: bare tool name without atlas. prefix is rejected", () => {
   assertRejected(runCli(["call", "health", "{}"]), /Tool name must be atlas\.<tool>/);
 });
 

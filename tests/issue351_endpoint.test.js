@@ -29,11 +29,11 @@ test("EP_REJECT_TOKEN_QUERY: endpoint com ?token= e rejeitado", () => {
 
 test("EP_REJECT_TOKEN_QUERY em env: env com ?token= nao substitui silenciosamente", () => {
   withXdg(() => {
-    process.env.MEGABRAIN_ENDPOINT = "https://mcp.atlascommand.dev/mcp?token=redacted";
+    process.env.ATLAS_ENDPOINT = "https://mcp.atlascommand.dev/mcp?token=redacted";
     try {
       assert.throws(() => getEndpoint(), /parametro de consulta sensivel nao permitido/);
     } finally {
-      delete process.env.MEGABRAIN_ENDPOINT;
+      delete process.env.ATLAS_ENDPOINT;
     }
   });
 });
@@ -102,14 +102,14 @@ test("EP_OK_HTTP_LOOPBACK: http loopback e aceito", () => {
 
 test("EP_ENV_INVALID_NOT_SILENT: env invalido lanca erro em vez de cair no default", () => {
   withXdg(() => {
-    process.env.MEGABRAIN_ENDPOINT = "javascript:alert(1)";
+    process.env.ATLAS_ENDPOINT = "javascript:alert(1)";
     let erro = null;
     try {
       getEndpoint();
     } catch (e) {
       erro = e;
     } finally {
-      delete process.env.MEGABRAIN_ENDPOINT;
+      delete process.env.ATLAS_ENDPOINT;
     }
     assert.ok(erro, "getEndpoint deve lancar erro com env invalido");
     assert.match(erro.message, /protocolo nao permitido/);
@@ -118,14 +118,14 @@ test("EP_ENV_INVALID_NOT_SILENT: env invalido lanca erro em vez de cair no defau
 
 test("EP_ENV_INVALID_NOT_SILENT: env invalido com token em query lanca erro", () => {
   withXdg(() => {
-    process.env.MEGABRAIN_ENDPOINT = "https://mcp.atlascommand.dev/mcp?token=redacted";
+    process.env.ATLAS_ENDPOINT = "https://mcp.atlascommand.dev/mcp?token=redacted";
     let erro = null;
     try {
       getEndpoint();
     } catch (e) {
       erro = e;
     } finally {
-      delete process.env.MEGABRAIN_ENDPOINT;
+      delete process.env.ATLAS_ENDPOINT;
     }
     assert.ok(erro, "getEndpoint deve lancar erro com env invalido");
     assert.match(erro.message, /parametro de consulta sensivel nao permitido/);
@@ -155,7 +155,7 @@ test("EP_SAVE_REJECT_INVALID: saveConfig rejeita endpoint invalido", () => {
 test("EP_SAVE_OK_PERMISSIONS: save valido usa dir 0700 e file 0600", () => {
   withXdg((xdg) => {
     setEndpoint("https://mcp.atlascommand.dev/mcp");
-    const configFile = path.join(xdg, "megabrain", "credentials.json");
+    const configFile = path.join(xdg, "atlas", "credentials.json");
     const dirMode = fs.statSync(path.dirname(configFile)).mode & 0o777;
     const fileMode = fs.statSync(configFile).mode & 0o777;
     assert.equal(dirMode, 0o700, `dir mode ${dirMode.toString(8)} != 0700`);
@@ -166,20 +166,20 @@ test("EP_SAVE_OK_PERMISSIONS: save valido usa dir 0700 e file 0600", () => {
   });
 });
 
-test("EP_ENV_EMPTY_FALLS_BACK: MEGABRAIN_ENDPOINT vazio cai no default", () => {
+test("EP_ENV_EMPTY_FALLS_BACK: ATLAS_ENDPOINT vazio cai no default", () => {
   withXdg(() => {
-    process.env.MEGABRAIN_ENDPOINT = "";
+    process.env.ATLAS_ENDPOINT = "";
     try {
       assert.equal(getEndpoint(), "https://mcp.atlascommand.dev/mcp");
     } finally {
-      delete process.env.MEGABRAIN_ENDPOINT;
+      delete process.env.ATLAS_ENDPOINT;
     }
   });
 });
 
 test("EP_STORED_EMPTY_FAILS: endpoint persistido vazio nao cai no default", () => {
   withXdg((xdg) => {
-    const dir = path.join(xdg, "megabrain");
+    const dir = path.join(xdg, "atlas");
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
     fs.writeFileSync(path.join(dir, "credentials.json"), JSON.stringify({ endpoint: "" }) + "\n", { mode: 0o600 });
     assert.throws(() => getEndpoint(), /valor ausente/);

@@ -5,16 +5,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const skill = readFileSync(join(root, 'megabrain-orchestrate/SKILL.md'), 'utf8');
-const life = readFileSync(join(root, 'megabrain-orchestrate/references/mission-lifecycle.md'), 'utf8');
-const swarm = readFileSync(join(root, 'megabrain-orchestrate/references/swarm-coordination.md'), 'utf8');
+const skill = readFileSync(join(root, 'atlas-orchestrate/SKILL.md'), 'utf8');
+const life = readFileSync(join(root, 'atlas-orchestrate/references/mission-lifecycle.md'), 'utf8');
+const swarm = readFileSync(join(root, 'atlas-orchestrate/references/swarm-coordination.md'), 'utf8');
 const docs = skill + life + swarm;
 
 function extractCalls(markdown) {
   const blocks = [...markdown.matchAll(/```bash\n([\s\S]*?)```/g)];
   const calls = [];
   for (const b of blocks) {
-    for (const m of b[1].matchAll(/megabrain\s+call\s+([\w.]+)\s+'([^']+)'/g)) {
+    for (const m of b[1].matchAll(/atlas\s+call\s+([\w.]+)\s+'([^']+)'/g)) {
       const parsed = JSON.parse(m[2]);
       assert.equal(typeof parsed, 'object');
       assert.notEqual(parsed, null);

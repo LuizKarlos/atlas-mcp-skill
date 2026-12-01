@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const BIN = fileURLToPath(new URL('../bin/megabrain.js', import.meta.url));
+const BIN = fileURLToPath(new URL('../bin/atlas.js', import.meta.url));
 
 function runCli(args) {
   return spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8' });

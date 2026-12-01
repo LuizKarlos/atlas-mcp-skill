@@ -22,16 +22,26 @@ Pacote oficial de skills e CLI para o servidor Atlas Command (27 tools `atlas.*`
 
 Uma conta tem no máximo uma key ativa. Para trocar, use "Rotacionar" no portal — a anterior é revogada na mesma transação.
 
-### Passo 2 — Instalar a skill e colar a configuração MCP (~2 min)
+### Passo 2 — Cole a chave no chat (caminho principal, ~30 s)
+
+Com a key em mãos, cole no chat do Claude Code, Codex, Cursor ou Hermes:
+
+```text
+Configure o servidor MCP do Atlas (https://mcp.atlascommand.dev/mcp) para mim com esta chave: <raw_key>
+```
+
+O harness edita `.mcp.json`, `~/.codex/config.toml` ou `config.yaml` sozinho. Você não instala CLI nem edita JSON para começar.
+
+#### Alternativa avançada — CLI e bloco manual
 
 ```bash
 # Node >=18
-npm install -g @cli_atlas/cli@4.0.1
+npm install -g @cli_atlas/cli@4.1.0
 
-export MEGABRAIN_ENDPOINT=https://mcp.atlascommand.dev/mcp
-export MEGABRAIN_TOKEN='<cole a raw_key exibida uma vez>'
-megabrain login
-megabrain --version
+export ATLAS_ENDPOINT=https://mcp.atlascommand.dev/mcp
+export ATLAS_TOKEN='<cole a raw_key exibida uma vez>'
+atlas login
+atlas --version
 ```
 
 Cole o bloco abaixo na configuração MCP do seu cliente (Claude Code: `.mcp.json`; Cursor: `.cursor/mcp.json`):
@@ -55,7 +65,7 @@ Codex (`~/.codex/config.toml`) e Hermes (`config.yaml`) usam o mesmo conteúdo e
 ```toml
 [mcp_servers.atlas]
 url = "https://mcp.atlascommand.dev/mcp"
-bearer_token_env_var = "MEGABRAIN_TOKEN"
+bearer_token_env_var = "ATLAS_TOKEN"
 ```
 
 ```yaml
@@ -71,11 +81,11 @@ No Hermes as tools aparecem como `mcp__atlas__atlas_<action>`. Em qualquer clien
 Instalação por projeto, se preferir não usar global:
 
 ```bash
-megabrain setup --dest .agents/skills --endpoint https://mcp.atlascommand.dev/mcp
-megabrain call atlas.health '{}'
+atlas setup --dest .agents/skills --endpoint https://mcp.atlascommand.dev/mcp
+atlas call atlas.health '{}'
 ```
 
-Rollback por reinstalar versão anterior (`npm install -g @cli_atlas/cli@4.0.0`) — mas 4.0.0 ensina 26 tools e não deve ser usado com o servidor atual.
+Rollback por reinstalar versão anterior (`npm install -g @cli_atlas/cli@4.0.0`) — mas 4.0.0 e 4.0.1 ensinam 26 tools e não deve ser usado com o servidor atual.
 
 ### Passo 3 — Primeiro ciclo governado (~1 min)
 
@@ -97,9 +107,9 @@ Para conferir o recibo sem servidor, use o verificador offline do pacote do serv
 
 ---
 
-## Compatibilidade `MEGABRAIN_*`
+## Compatibilidade `ATLAS_*` e legado
 
-A CLI interna ainda usa o prefixo `megabrain` e as variáveis `MEGABRAIN_ENDPOINT` / `MEGABRAIN_TOKEN` porque esse é o nome histórico do binário publicado. Elas são **oficiais do Atlas Command**, não de outro produto: o pacote npm é `@cli_atlas/cli`, a superfície é `atlas.*` e as sete pastas de skill são as deste repositório. `megabrain` é só o executável.
+`ATLAS_ENDPOINT` e `ATLAS_TOKEN` são as variáveis canônicas, e `atlas` é o único comando oficial. Instalações antigas que ainda definem `MEGABRAIN_ENDPOINT` / `MEGABRAIN_TOKEN` continuam funcionando: a CLI lê as novas primeiro e, se ausentes, cai silenciosamente nas antigas. O binário `megabrain` não é mais instalado — reinstale o pacote para obter `atlas`. As sete pastas de skill agora são `atlas-*`; o pacote npm segue `@cli_atlas/cli` e a superfície segue `atlas.*`.
 
 ---
 
@@ -109,21 +119,46 @@ A CLI interna ainda usa o prefixo `megabrain` e as variáveis `MEGABRAIN_ENDPOIN
 |---|---|---|
 | `401 Unauthorized` | Colou o hash da key, não a chave crua | Gere/rotacione no portal e cole a string `atlas_user_...` |
 | `404 Not Found` | Apontou para `https://app.atlascommand.dev` | Use `https://mcp.atlascommand.dev/mcp` |
-| Aparecem 26 tools | Pacote `4.0.0` (desatualizado) | `npm install -g @cli_atlas/cli@4.0.1` → 27 tools |
+| Aparecem 26 tools | Pacote `4.0.0`/`4.0.1` (desatualizado) | `npm install -g @cli_atlas/cli@4.1.0` → 27 tools |
 | Conecta mas nada acontece | Handshake não é uso | Peça uma tool de trabalho (`atlas.create_project`) |
 | `TRUST_ROOT_MISSING` | Servidor sem chave de verificador ativa | Operador: `register-verifier` (RUNBOOK do repo do servidor) |
 | `VERIFICATION_REQUIRED` | Submeteu resultado antes da verificação | Rode `request_verification`/`verify_and_attest` primeiro |
+| `SENSITIVE_FILES_PRESENT` | Snapshot com `.env`, `*.pem` ou `*.key` | Remova o arquivo ou use `allow_sensitive_files=true` com risco assumido |
 
 ---
 
 ## Fronteira de dados — leia antes de enviar
 
 - **Sobe só o que você listar** em `files`. O servidor calcula hash e tamanho; não interpreta conteúdo.
-- **`.env`, `.env.*`, `*.pem`, `*.key` e chaves privadas:** hoje **não há filtro automático** no empacotamento. Excluir segredo antes do envio é sua obrigação. A exclusão por padrão está no backlog (issue de Segurança de Snapshot).
+- **Filtro padrão de sensíveis:** `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `id_ed25519*`, `.netrc`, `.aws/credentials` e `.npmrc` são recusados com `SENSITIVE_FILES_PRESENT` e a lista de paths; `.env.example` passa. O snapshot inteiro é rejeitado — o servidor não "limpa" bytes, porque o hash é contrato. `allow_sensitive_files=True` é override explícito, gravado no run e no receipt; use só com risco assumido.
 - **Retenção:** o snapshot de verificação é efêmero e apagado ao fim do run, inclusive em erro. Ledger e receipts são imutáveis e preservados; purge remove bytes de artifact, nunca a trilha criptográfica.
 - **Chave do verificador:** confirme o `fingerprint_sha256` por canal independente (release assinada ou operador). Chave recebida pelo mesmo canal do snapshot não vale como âncora.
 
 ---
+
+## Red → Green — como não aceitar teste falso
+
+Entrega de funcionalidade nova usa dois passos no mesmo projeto:
+
+1. **Red:** envie a especificação e os `tests/...` contra o código atual e exija recibo `FAILED` antes de implementar. Teste que já passa não distingue código novo de código ausente.
+2. **Green:** mantenha caminhos e SHA-256 dos `tests/...` idênticos, implemente só em `src/...` e exija `PASSED` (`CHECK_EXECUTION_VERIFIED`).
+
+Alterar teste entre os passos invalida a prova. Depois do Green, rode `atlas.submit_task_review` com `review_execution_id` distinto (`same_account_review=true`, nunca dual-blind). O revisor reprova com path e linha: `assert True` trivial, `pytest.mark.skip`/`skipif`/`xfail`, mock que substitui o alvo, menos asserções entre Red e Green, ou teste que não exercita o caminho novo.
+
+O adapter `python.pytest` roda com `-v` por padrão (cada `test_... PASSED` aparece em `stdout_tail`); `-q`/`--quiet` desliga. Suíte com 0 testes falha como `NO_TESTS_COLLECTED` (exit 5 nunca passa) e `test_*.py` vazio ou sem função/classe de teste é recusado com `EMPTY_TEST_FILE`.
+
+## Boletim de Entrega Auditada
+
+A IA não despeja o JSON do kernel no usuário. Toda entrega termina com:
+
+- **O que foi feito:** até 2 linhas com arquivos criados/alterados.
+- **O que foi testado na prática:** cenários traduzidos dos nomes reais em `stdout_tail`.
+- **Prova de execução real:** `FAILED → PASSED`, tempo e `exit_code`.
+- **Selo e limite:** `receipt_id` e 1 frase sobre o que não foi testado (layout visual, APIs externas bloqueadas por `--network none`, aceite de negócio — NG3/NG4).
+
+## Continuidade sem RAG
+
+Entre uma entrega e a próxima, o estado vem do SQLite: `atlas.get_mission`, `atlas.list_missions`, `atlas.export_evidence`, `receipt_id` e `snapshot_sha256`. Não há banco vetorial, embeddings nem retenção de código por 24 h no servidor; indexação é local (Claude Code, Codex, Cursor, Hermes).
 
 ## Atlas MCP vs. CI tradicional
 
@@ -166,15 +201,15 @@ Suíte verde significa "os testes presentes passaram naquele snapshot". Nada al�
 
 | Sub-skill | Escopo |
 |---|---|
-| `megabrain-orchestrate` | Fluxo completo: projeto, missão, claim, verify, submit, evidência |
-| `megabrain-pipeline` | DAG acíclico em `atlas.create_mission` / `atlas.get_mission` |
-| `megabrain-review` | `atlas.submit_task_review`; mesma conta, não dual-blind |
-| `megabrain-audit` | `atlas.export_evidence`; ledger e receipts do servidor |
-| `megabrain-context` | Upload de bytes; AST/OpenAPI no harness local |
-| `megabrain-ui` | Visual/WCAG no harness local; não são tools MCP |
-| `megabrain-surface` | Catálogo das 27 tools, identidade USER/ADMIN, transporte |
+| `atlas-orchestrate` | Fluxo completo: projeto, missão, claim, verify, submit, evidência |
+| `atlas-pipeline` | DAG acíclico em `atlas.create_mission` / `atlas.get_mission` |
+| `atlas-review` | `atlas.submit_task_review`; mesma conta, não dual-blind |
+| `atlas-audit` | `atlas.export_evidence`; ledger e receipts do servidor |
+| `atlas-context` | Upload de bytes; AST/OpenAPI no harness local |
+| `atlas-ui` | Visual/WCAG no harness local; não são tools MCP |
+| `atlas-surface` | Catálogo das 27 tools, identidade USER/ADMIN, transporte |
 
-Contrato da superfície: 27 tools `atlas.*`, schema fechado, sem alias `megabrain.*`. Identidade é a API key: conta `USER` opera projetos; conta `ADMIN` só gerencia keys e não lê conteúdo.
+Contrato da superfície: 27 tools `atlas.*`, schema fechado, sem alias `atlas.*`. Identidade é a API key: conta `USER` opera projetos; conta `ADMIN` só gerencia keys e não lê conteúdo.
 
 ---
 
@@ -191,6 +226,6 @@ Rodam no harness. Não substituem `atlas.request_verification` nem `atlas.export
 
 ## Repositórios vinculados
 
-Este pacote e [`LuizKarlos/atlas`](https://github.com/LuizKarlos/atlas) (servidor MCP + portal em `https://app.atlascommand.dev`) são oficialmente vinculados: o pacote ensina as 27 tools `atlas.*` do servidor. Compatibilidade: `@cli_atlas/cli@4.0.1` ↔ servidor com 27 tools.
+Este pacote e [`LuizKarlos/atlas`](https://github.com/LuizKarlos/atlas) (servidor MCP + portal em `https://app.atlascommand.dev`) são oficialmente vinculados: o pacote ensina as 27 tools `atlas.*` do servidor. Compatibilidade: `@cli_atlas/cli@4.1.0` ↔ servidor com 27 tools.
 
 Este repositório não é o servidor. Para hospedar o seu, use o repositório `atlas`.

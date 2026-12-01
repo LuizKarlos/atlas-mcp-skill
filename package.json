@@ -1,22 +1,21 @@
 {
   "name": "@cli_atlas/cli",
-  "version": "4.0.1",
+  "version": "4.1.0",
   "description": "Atlas v1 companion: seven skills and a minimal CLI for 27 atlas.* MCP tools",
   "type": "module",
   "bin": {
-    "megabrain": "bin/megabrain.js"
+    "atlas": "bin/atlas.js"
   },
   "engines": {
     "node": ">=18.0.0"
   },
   "scripts": {
     "test": "node --test",
-    "lint": "node --check bin/megabrain.js",
+    "lint": "node --check bin/atlas.js",
     "release:pack": "node scripts/package_release.js"
   },
   "keywords": [
     "atlas",
-    "megabrain",
     "mcp",
     "orchestration",
     "agents",
@@ -36,13 +35,13 @@
     "bin",
     "src",
     "scripts",
-    "megabrain-orchestrate",
-    "megabrain-pipeline",
-    "megabrain-review",
-    "megabrain-audit",
-    "megabrain-context",
-    "megabrain-ui",
-    "megabrain-surface",
+    "atlas-orchestrate",
+    "atlas-pipeline",
+    "atlas-review",
+    "atlas-audit",
+    "atlas-context",
+    "atlas-ui",
+    "atlas-surface",
     "README.md"
   ]
 }

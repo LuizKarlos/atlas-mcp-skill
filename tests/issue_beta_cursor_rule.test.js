@@ -13,7 +13,7 @@ test("preserves existing .cursor rule and creates canonical when absent", async 
   try {
     for (const [scenario, preexisting] of [["existing", "custom-rule-bytes"], ["absent", null]]) {
       const dir = path.join(tmp, scenario);
-      const rule = path.join(dir, ".cursor", "rules", "megabrain.mdc");
+      const rule = path.join(dir, ".cursor", "rules", "atlas.mdc");
       fs.mkdirSync(path.join(dir, ".cursor"), { recursive: true });
       if (preexisting) {
         fs.mkdirSync(path.dirname(rule), { recursive: true });

@@ -6,11 +6,11 @@ import { test } from "node:test";
 import { run } from "../src/commands/setup.js";
 
 const EXPECTED_SKILLS = [
-  "megabrain-orchestrate", "megabrain-pipeline", "megabrain-review",
-  "megabrain-audit", "megabrain-context", "megabrain-ui", "megabrain-surface"
+  "atlas-orchestrate", "atlas-pipeline", "atlas-review",
+  "atlas-audit", "atlas-context", "atlas-ui", "atlas-surface"
 ];
 
-test("setup installs megabrain-surface and 7 skills idempotently", async () => {
+test("setup installs atlas-surface and 7 skills idempotently", async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "setup-surface-"));
   const dest = path.join(tmp, "skills");
   const [prevLog, prevFetch] = [console.log, globalThis.fetch];
@@ -23,7 +23,7 @@ test("setup installs megabrain-surface and 7 skills idempotently", async () => {
         assert.ok(fs.existsSync(path.join(dest, skill)), `missing skill in dest: ${skill}`);
         assert.ok(report.installation.installed.includes(skill), `missing in report: ${skill}`);
       }
-      assert.ok(fs.existsSync(path.join(dest, "megabrain-surface", "SKILL.md")));
+      assert.ok(fs.existsSync(path.join(dest, "atlas-surface", "SKILL.md")));
       assert.equal(report.installation.installed.length, 8);
     }
   } finally {

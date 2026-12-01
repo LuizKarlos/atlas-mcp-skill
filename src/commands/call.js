@@ -42,9 +42,9 @@ export function isBusinessFailure(result) {
 export async function run({ positionals = [], flags = {}, callToolFn = callTool }) {
   const pos = Array.isArray(positionals) ? positionals : [];
   const [name, rawArgs] = pos;
-  if (!name) throw new Error("Tool name required. Usage: megabrain call <tool> [args-json]");
+  if (!name) throw new Error("Tool name required. Usage: atlas call <tool> [args-json]");
   const tool = validateToolName(name);
-  if (pos.length > 2) throw new Error("Too many arguments. Usage: megabrain call <tool> [args-json]");
+  if (pos.length > 2) throw new Error("Too many arguments. Usage: atlas call <tool> [args-json]");
   let args = {};
   if (rawArgs !== undefined) {
     try {
