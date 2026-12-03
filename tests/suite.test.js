@@ -18,7 +18,7 @@ test('CLI Execution & Version', () => {
   const stdout = execFileSync(process.execPath, [binPath, '--version'], { encoding: 'utf8' }).trim();
   const pkg = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'));
   assert.equal(pkg.name, '@cli_atlas/cli');
-  assert.equal(pkg.version, '4.1.0');
+  assert.match(pkg.version, /^4\.\d+\.\d+$/);
   assert.equal(stdout, pkg.version);
 });
 

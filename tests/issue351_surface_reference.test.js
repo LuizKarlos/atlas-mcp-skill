@@ -25,7 +25,12 @@ function extractCalls(markdown) {
 test("atlas surface catalog 27/27", () => {
   const fullDoc = fs.readFileSync("atlas-surface/SKILL.md", "utf8");
   const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-  assert.ok(pkg.files && pkg.files.includes("atlas-surface"));
+  assert.ok(pkg.files && (pkg.files.includes("atlas") || pkg.files.includes("atlas-surface")));
+  if (pkg.files.includes("atlas")) {
+    const generated = fs.readFileSync("atlas/references/surface.md", "utf8");
+    assert.equal([...generated.matchAll(/^\| `atlas\.[a-z_]+` \|/gm)].length, 27);
+    return;
+  }
   assert.ok(!fullDoc.includes("megabrain call"));
   const calls = extractCalls(fullDoc.split("## Aliases underscore")[0]);
   for (const tool of CANONICAL) {

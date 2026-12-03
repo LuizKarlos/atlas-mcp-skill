@@ -1,7 +1,7 @@
 {
   "name": "@cli_atlas/cli",
-  "version": "4.1.0",
-  "description": "Atlas v1 companion: seven skills and a minimal CLI for 27 atlas.* MCP tools",
+  "version": "4.2.0",
+  "description": "Atlas v1 companion: one lean skill and a minimal CLI for 27 atlas.* MCP tools",
   "type": "module",
   "bin": {
     "atlas": "bin/atlas.js"
@@ -12,7 +12,9 @@
   "scripts": {
     "test": "node --test",
     "lint": "node --check bin/atlas.js",
-    "release:pack": "node scripts/package_release.js"
+    "release:pack": "node scripts/package_release.js",
+    "gen:surface": "python3 scripts/gen_surface.py",
+    "test:skill": "node --test tests/skill_v420.test.js"
   },
   "keywords": [
     "atlas",
@@ -33,15 +35,9 @@
   "dependencies": {},
   "files": [
     "bin",
+    "atlas",
     "src",
     "scripts",
-    "atlas-orchestrate",
-    "atlas-pipeline",
-    "atlas-review",
-    "atlas-audit",
-    "atlas-context",
-    "atlas-ui",
-    "atlas-surface",
     "README.md"
   ]
 }
