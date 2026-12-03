@@ -82,3 +82,7 @@ Só quando a orquestração manual for necessária: `claim_task → begin_upload
 - `references/surface.md` lista exatamente as 27 tools do kernel, ADMIN separadas.
 - Nenhuma instrução depende de nome interno de um CLI específico; o texto vale para qualquer harness MCP.
 - Testes de contrato e orçamento verdes (`npm test`); paridade de tools verificada contra o kernel pinado.
+
+## 11. v4.2.1 — nota de missão DAG
+
+Acréscimo de 3 linhas em `references/verification.md`: concluído o `t_impl` com Green, encadear `claim_task → submit_task_review → submit_task_result` em `t_review` e fechar com `export_evidence`, sem consultas intermediárias. Orçamento mantido: 31 linhas / 1.827 B. `package.json` e frontmatter em 4.2.1.

@@ -1,6 +1,6 @@
 {
   "name": "@cli_atlas/cli",
-  "version": "4.2.0",
+  "version": "4.2.1",
   "description": "Atlas v1 companion: one lean skill and a minimal CLI for 27 atlas.* MCP tools",
   "type": "module",
   "bin": {
