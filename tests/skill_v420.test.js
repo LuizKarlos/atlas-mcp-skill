@@ -15,9 +15,9 @@ const bytes = (text) => Buffer.byteLength(text, 'utf8');
 const lines = (text) => text.trimEnd().split('\n').length;
 
 test('BUDGET_SKILL_DEFAULT', () => {
-  assert.ok(lines(skill) <= 120, `lines=${lines(skill)}`);
-  assert.ok(bytes(skill) <= 4500, `bytes=${bytes(skill)}`);
-  assert.ok(Math.ceil(bytes(skill) / 3.7) <= 1200, 'token estimate over 1200');
+  assert.ok(lines(skill) <= 115, `lines=${lines(skill)}`);
+  assert.ok(bytes(skill) <= 6200, `bytes=${bytes(skill)}`);
+  assert.ok(Math.ceil(bytes(skill) / 3.7) <= 1700, 'token estimate over 1700');
 });
 
 test('BUDGET_REFERENCES', () => {

@@ -1,6 +1,6 @@
 ---
 name: atlas
-version: "4.2.1"
+version: "4.3.0"
 description: "Use when a change needs an Atlas receipt: verify, attest, export signed evidence."
 allowed-tools: ["*atlas*", "terminal"]
 ---
@@ -66,11 +66,20 @@ Selo e limite: receipt <id>; não cobre <visual | rede | negócio>
 ```
 
 ## Invariantes de engenharia
-1. Valide na borda; rejeite `bool` onde se espera `int`.
-2. Sem `float` em dinheiro; centavos inteiros.
-3. Uma transação por operação; rollback em falha.
-4. Sem efeito colateral no `import`; injete clock, sleep e rng.
-5. Testes determinísticos, sem rede e sem espera real; um assert por comportamento.
+1. Inteiro estrito: dinheiro, quantidade e saldo são `int`; sem `float`, `Decimal` implícito ou `/` no caminho monetário — `//` e resto explícito.
+2. `bool` não é `int`: rejeite `bool` antes de validar `int` (`isinstance(x, bool)` primeiro; `type(x) is int` quando exigir exatidão).
+3. Atomicidade: `BEGIN IMMEDIATE` + `ROLLBACK` em qualquer exceção; em memória, `threading.Lock` cobre leitura e escrita, não só a escrita.
+4. Entrada imutável e `import` limpo: não mute lista/dict recebidos; importar não abre conexão, não lê ambiente e não cria arquivo.
+5. Path literal: use o `path`/`tmpdir` injetado, aceite diretório fora do cwd e recuse só `..`; nunca expanda `~`.
+
+## Matriz antes do Red
+`tests/INVARIANT_MATRIX.md`: 5 invariantes x 4 categorias — (a) tipo (`bool`, negativo, `0`, `NaN`/`Inf`, string vazia), (b) rollback com exceção no meio da operação, (c) `threading.Barrier(8)`, (d) pureza e injeção de clock/rng/path. Célula vazia ou `N/A` sem razão não congela `test_tree_sha256`.
+
+## Gates do verificador
+- `BLOCKED_AST_GUARD: DOMAIN_* em <path>:<linha>`: corrija o padrão e reenvie; não desligue a flag, não mova o código, não altere o teste.
+- `MUTANT_SURVIVED` (exit 65): o relatório traz só arquivo e operador; escreva o teste que distingue o comportamento, refaça o Red com novo `test_tree_sha256` e então o Green.
+- `MUTATION_GATE_NO_SITES`: escopo errado do snapshot; revise `src/` antes de reenviar.
+- `REJECT`/`NEEDS_WORK`: leia `rationale`, corrija e abra nova execução de revisão; não reuse `review_execution_id`.
 
 ## Apêndice: fluxo granular
 `claim_task → begin_upload/complete_upload → request_verification(wait=30) → get_verification → submit_task_result → export_evidence`. Ids vêm da resposta anterior. Detalhes: `references/verification.md`.
