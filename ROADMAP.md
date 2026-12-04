@@ -33,3 +33,16 @@ Causas:
 ## 4. Aceite do companion
 
 Instalação limpa copia as sete pastas e configura endpoint/key sem executar tool. Exemplos passam contra servidor v1 e não citam tool removida. Hermes com `mcp_servers.atlas` descobre 27 names `mcp__atlas__atlas_*`.
+
+## 5. Ciclo v4.3.0 — invariantes defensivos e matriz 1:1
+
+Contrato: [`SPEC-v4.3.0.md`](SPEC-v4.3.0.md). Fase 1 estritamente documental: nenhum `SKILL.md` editado, nenhum publish, nenhum PR.
+
+Objetivo: fechar o buraco entre "a skill lista invariantes" e "o agente congela testes que os cobrem". A skill continua com três arquivos; o teto passa a **115 linhas / 6.200 B** (baseline 76 / 4.426).
+
+- [x] **S0 — Gate 1 documental:** `SPEC-v4.3.0.md` publicada com os cinco invariantes, a matriz 1:1 (5 × 4 categorias), as respostas determinísticas aos três sinais e o orçamento medido; issue atômica aberta.
+- [ ] **S1 — Invariantes:** substituir o bloco de seis linhas pelos cinco itens executáveis (inteiro estrito, bool ≠ int, atomicidade, entrada imutável/import limpo, path literal).
+- [ ] **S2 — Matriz:** publicar `tests/INVARIANT_MATRIX.md` modelo e referenciar a matriz na skill, com `(a)` tipo, `(b)` rollback, `(c)` `threading.Barrier(8)`, `(d)` pureza/injeção.
+- [ ] **S3 — Playbook:** instruções determinísticas para `BLOCKED_AST_GUARD`, `MUTANT_SURVIVED`, `MUTATION_GATE_NO_SITES` e `REJECT`/`NEEDS_WORK`.
+- [ ] **S4 — Orçamento e release:** medir `wc -lc`, subir `package.json`/frontmatter para 4.3.0, teste `tests/skill_v430.test.js` e paridade das três peças.
+- [ ] **S5 — Gate 2:** suíte verde, orçamento dentro do teto, 27 tools intactas e revisão independente.
