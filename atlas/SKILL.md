@@ -86,4 +86,4 @@ Selo e limite: receipt <id>; não cobre <visual | rede | negócio>
 
 ## Empacotamento e terminalidade
 - Snapshot via `pack_snapshot.py`; erro!=0: corrigir. Sem zip manual.
-- Encerre apos submit_task_result + export_evidence. Sem submit = no-op.
+- Check nao fecha: chame submit_task_result e export_evidence apos ACCEPT.
