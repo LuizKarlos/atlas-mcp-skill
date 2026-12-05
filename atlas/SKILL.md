@@ -83,3 +83,7 @@ Selo e limite: receipt <id>; não cobre <visual | rede | negócio>
 
 ## Apêndice: fluxo granular
 `claim_task → begin_upload/complete_upload → request_verification(wait=30) → get_verification → submit_task_result → export_evidence`. Ids vêm da resposta anterior. Detalhes: `references/verification.md`.
+
+## Empacotamento e terminalidade
+- Snapshot via `pack_snapshot.py`; erro!=0: corrigir. Sem zip manual.
+- Encerre apos submit_task_result + export_evidence. Sem submit = no-op.

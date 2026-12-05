@@ -109,3 +109,9 @@ Sem mudança: mesmas listas de `.env`/chaves, mesmo `testzip()`, mesmas 27 tools
 - Não alterar `atlas/references/surface.md` (27 tools) nem o texto de ADMIN.
 - Não prometer que a skill impede bug: ela impede congelar suíte sem cobertura mínima; a prova continua no kernel.
 - Não editar `atlas/SKILL.md` nesta fase: a fusão é Fase 2, após o Gate 1.
+
+## Empacotamento fail-closed e terminalidade
+
+- O snapshot é produzido exclusivamente por `.atlas_tools/pack_snapshot.py`; montagem manual de ZIP/base64 é proibida.
+- No Green, `src/` não pode estar vazio; o packer valida `zipfile.testzip()` e `base64(validate=True)` antes de imprimir e sai != 0 em qualquer falha.
+- A resposta final só é aceita após `submit_task_result` e `export_evidence`; parar em texto sem submit é tarefa não entregue.

@@ -1,6 +1,6 @@
 # Superficie Atlas v1 (gerada)
 
-Kernel `798917fc`; 27 tools. Nao editar a mao: `python3 scripts/gen_surface.py`.
+Kernel `363bb74b`; 27 tools. Nao editar a mao: `python3 scripts/gen_surface.py`.
 
 ## USER
 
