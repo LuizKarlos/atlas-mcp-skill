@@ -36,7 +36,7 @@ O harness edita `.mcp.json`, `~/.codex/config.toml` ou `config.yaml` sozinho. Vo
 
 ```bash
 # Node >=18
-npm install -g @cli_atlas/cli@4.1.0
+npm install -g @cli_atlas/cli@4.4.0
 
 export ATLAS_ENDPOINT=https://mcp.atlascommand.dev/mcp
 export ATLAS_TOKEN='<cole a raw_key exibida uma vez>'
@@ -119,7 +119,7 @@ Para conferir o recibo sem servidor, use o verificador offline do pacote do serv
 |---|---|---|
 | `401 Unauthorized` | Colou o hash da key, não a chave crua | Gere/rotacione no portal e cole a string `atlas_user_...` |
 | `404 Not Found` | Apontou para `https://app.atlascommand.dev` | Use `https://mcp.atlascommand.dev/mcp` |
-| Aparecem 26 tools | Pacote `4.0.0`/`4.0.1` (desatualizado) | `npm install -g @cli_atlas/cli@4.1.0` → 27 tools |
+| Aparecem 26 tools | Pacote `4.0.0`/`4.0.1` (desatualizado) | `npm install -g @cli_atlas/cli@4.4.0` → 27 tools |
 | Conecta mas nada acontece | Handshake não é uso | Peça uma tool de trabalho (`atlas.create_project`) |
 | `TRUST_ROOT_MISSING` | Servidor sem chave de verificador ativa | Operador: `register-verifier` (RUNBOOK do repo do servidor) |
 | `VERIFICATION_REQUIRED` | Submeteu resultado antes da verificação | Rode `request_verification`/`verify_and_attest` primeiro |
@@ -213,6 +213,19 @@ Contrato da superfície: 27 tools `atlas.*`, schema fechado, sem alias `atlas.*`
 
 ---
 
+## Preflight local (antes do upload)
+
+Rode `atlas preflight [dir]` antes de `atlas.begin_upload`/`atlas.request_verification` para barrar erro de sintaxe, suíte vazia, skip, teste trivial e falha de coleta/execução.
+
+```bash
+atlas preflight . --json
+atlas preflight . --no-pytest --timeout 30
+```
+
+Flags: `--json` (relatório), `--no-pytest` (só AST), `--timeout <s>` (padrão 30 coleta / 60 execução). Exit codes: `0` OK, `1` falha determinística, `2` invocação/pré-requisito. Códigos: `NO_PYTHON_FILES`, `SYNTAX_ERROR`, `EMPTY_TEST_SUITE`, `SKIPPED_TEST_MARKER`, `TRIVIAL_TEST`, `PYTEST_COLLECTION_ERROR`, `PYTEST_FAILURE`, `PYTEST_SKIPPED_RUNTIME`, `PYTEST_TIMEOUT`.
+
+Equivalência com o benchmark: `EMPTY_TEST_SUITE` ↔ `EMPTY_TEST_FILE`/`NO_TESTS_COLLECTED`; `SKIPPED_TEST_MARKER` ↔ `SKIPPED_TEST`; `TRIVIAL_TEST` ↔ `TEST_WITHOUT_ASSERTION`/`TRIVIAL_ASSERTION`; `PYTEST_COLLECTION_ERROR` ↔ `COLLECTION_ERROR`.
+
 ## Scripts locais
 
 - `dag_validator.js`: aciclicidade e ondas (`node scripts/dag_validator.js tasks.json`)
@@ -226,6 +239,6 @@ Rodam no harness. Não substituem `atlas.request_verification` nem `atlas.export
 
 ## Repositórios vinculados
 
-Este pacote e [`LuizKarlos/atlas`](https://github.com/LuizKarlos/atlas) (servidor MCP + portal em `https://app.atlascommand.dev`) são oficialmente vinculados: o pacote ensina as 27 tools `atlas.*` do servidor. Compatibilidade: `@cli_atlas/cli@4.1.0` ↔ servidor com 27 tools.
+Este pacote e [`LuizKarlos/atlas`](https://github.com/LuizKarlos/atlas) (servidor MCP + portal em `https://app.atlascommand.dev`) são oficialmente vinculados: o pacote ensina as 27 tools `atlas.*` do servidor. Compatibilidade: `@cli_atlas/cli@4.4.0` ↔ servidor com 27 tools.
 
 Este repositório não é o servidor. Para hospedar o seu, use o repositório `atlas`.

@@ -40,8 +40,9 @@ def parse(kernel_repo: Path) -> dict[str, tuple[str, str]]:
 
 def kernel_sha(kernel_repo: Path) -> str:
     try:
-        return subprocess.run(["git", "-C", str(kernel_repo), "rev-parse", "--short", "HEAD"],
+        head = subprocess.run(["git", "-C", str(kernel_repo), "rev-parse", "HEAD"],
                               capture_output=True, text=True, check=True).stdout.strip()
+        return head[:8]
     except Exception:  # noqa: BLE001 - kernel pode nao ser um repo git
         return "unknown"
 

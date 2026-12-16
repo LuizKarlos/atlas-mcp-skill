@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import process from 'node:process';
+import { PKG_VERSION } from '../src/version.js';
 
 if (typeof process.loadEnvFile === 'function' && existsSync('.env')) {
   try { process.loadEnvFile(); } catch {}
 }
-
-const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const { values: flags, positionals } = parseArgs({
   args: process.argv.slice(2),
@@ -18,21 +17,27 @@ const { values: flags, positionals } = parseArgs({
     'write-mcp': { type: 'boolean' },
     help: { type: 'boolean', short: 'h' },
     version: { type: 'boolean', short: 'v' },
+    'no-pytest': { type: 'boolean' },
+    timeout: { type: 'string' },
   },
   allowPositionals: true,
   strict: true,
 });
 if (flags.token !== undefined) { console.error('--token is not supported'); process.exit(1); }
+if (flags.timeout !== undefined && !/^[1-9]\d*$/.test(flags.timeout)) {
+  console.error('Invalid --timeout: expected positive integer seconds');
+  process.exit(2);
+}
 
 const command = positionals[0];
 
 if (flags.version || command === 'version') {
-  console.log(pkg.version);
+  console.log(PKG_VERSION);
   process.exit(0);
 }
 
 if (flags.help || command === 'help' || !command) {
-  console.log(`Atlas CLI v${pkg.version}
+  console.log(`Atlas CLI v${PKG_VERSION}
 
 Usage:
   atlas <command> [options]
@@ -42,6 +47,7 @@ Commands:
   status      Check connection and server status
   call        Execute an MCP tool or pipeline task
   setup       Configure environment and harness integrations
+  preflight   Validate a Python project locally before upload/verification
   version     Display CLI version
   help        Display help information
 
@@ -51,11 +57,13 @@ Options:
   --json           Output results in JSON format
   --dest <dir>     Destination directory for setup
   --write-mcp       Write MCP configuration during setup
-  --endpoint <url> MCP server endpoint (default: $ATLAS_ENDPOINT or https://mcp.atlascommand.dev/mcp)`);
+  --endpoint <url> MCP server endpoint (default: $ATLAS_ENDPOINT or https://mcp.atlascommand.dev/mcp)
+  --no-pytest      Preflight: run the AST gate only
+  --timeout <s>    Preflight: pytest timeout in seconds`);
   process.exit(0);
 }
 
-const SUBCOMMANDS = new Set(['login', 'status', 'call', 'setup']);
+const SUBCOMMANDS = new Set(['login', 'status', 'call', 'setup', 'preflight']);
 if (!SUBCOMMANDS.has(command)) {
   console.error(`Unknown command: '${command}'. Run 'atlas --help' for available commands.`);
   process.exit(1);

@@ -1,4 +1,5 @@
 import { getEndpoint, getToken, validateEndpoint } from "./config.js";
+import { PKG_VERSION } from "./version.js";
 
 // ponytail: single-turn HTTP fetch; upgrade to persistent SSE reader / WebSocket when bidirectional server notifications needed
 async function sendRpc(method, params = {}, options = {}) {
@@ -19,7 +20,7 @@ async function sendRpc(method, params = {}, options = {}) {
   if (method === "tools/call" && params.name) headers["Mcp-Name"] = params.name;
   params._meta = { ...(params._meta || {}), "io.modelcontextprotocol/protocolVersion": "2026-07-28" };
   params._meta["io.modelcontextprotocol/clientCapabilities"] = params._meta["io.modelcontextprotocol/clientCapabilities"] || { tools: {} };
-  params._meta["io.modelcontextprotocol/clientInfo"] = params._meta["io.modelcontextprotocol/clientInfo"] || { name: "atlas-cli", version: "4.1.0" };
+  params._meta["io.modelcontextprotocol/clientInfo"] = params._meta["io.modelcontextprotocol/clientInfo"] || { name: "atlas-cli", version: PKG_VERSION };
 
   const id = Date.now();
   const res = await fetch(endpoint, {
