@@ -46,8 +46,8 @@ test('V430_GATE_PLAYBOOK', () => {
 
 test('V430_VERSION', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert.equal(pkg.version, '4.3.0');
-  assert.match(skill, /^version: "4\.3\.0"$/m);
+  assert.equal(pkg.version, '4.3.2');
+  assert.match(skill, /^version: "4\.3\.2"$/m);
   assert.match(pkg.scripts['test:skill'], /skill_v430\.test\.js/);
 });
 
