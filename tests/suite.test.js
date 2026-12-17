@@ -76,30 +76,20 @@ test('WCAG Checker Script', () => {
 });
 
 test('Semantic Skills Discovery Oracle', () => {
-  const skills = [
-    'atlas-ui',
-    'atlas-context',
-    'atlas-audit',
-    'atlas-review',
-    'atlas-pipeline',
-    'atlas-orchestrate',
-  ];
+  const skill = 'atlas';
+  const skillPath = join(repoRoot, skill, 'SKILL.md');
+  assert.ok(existsSync(skillPath), `${skill}/SKILL.md exists`);
+  const content = readFileSync(skillPath, 'utf8');
 
-  for (const skill of skills) {
-    const skillPath = join(repoRoot, skill, 'SKILL.md');
-    assert.ok(existsSync(skillPath), `${skill}/SKILL.md exists`);
-    const content = readFileSync(skillPath, 'utf8');
+  const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  assert.ok(fmMatch, `${skill} has YAML frontmatter`);
+  const fm = fmMatch[1];
+  assert.match(fm, /^name:\s*\S+/m, `${skill} has frontmatter name`);
+  assert.match(fm, /^version:\s*\S+/m, `${skill} has frontmatter version`);
+  assert.match(fm, /^description:\s*\S+/m, `${skill} has frontmatter description`);
 
-    const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-    assert.ok(fmMatch, `${skill} has YAML frontmatter`);
-    const fm = fmMatch[1];
-    assert.match(fm, /^name:\s*\S+/m, `${skill} has frontmatter name`);
-    assert.match(fm, /^version:\s*\S+/m, `${skill} has frontmatter version`);
-    assert.match(fm, /^description:\s*\S+/m, `${skill} has frontmatter description`);
-
-    assert.match(content, /## When to Use/, `${skill} has 'When to Use'`);
-    assert.match(content, /## NOT for/, `${skill} has 'NOT for'`);
-  }
+  assert.match(content, /## Quando usar/, `${skill} has 'Quando usar'`);
+  assert.match(content, /## Não use/, `${skill} has 'Não use'`);
 });
 
 const OWNER = ['Luiz', 'Karlos'].join('');

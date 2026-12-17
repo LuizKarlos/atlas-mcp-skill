@@ -15,7 +15,7 @@ Causas:
 
 ## 2. Feito nesta fatia
 
-- [x] Catálogo das 27 tools `atlas.*` em `atlas-surface`.
+- [x] Catálogo das 27 tools `atlas.*` em `atlas/references/surface.md`.
 - [x] Fluxo `health → project → manifest → mission → claim → upload → request_verification → get_verification → submit → export_evidence`.
 - [x] Identidade canônica: `USER` / `ADMIN`. Sem roles Atlas (`mission_compiler`, etc.).
 - [x] Sem aliases `megabrain.*`. Sem `grant_approval`, checkpoint, swarm, AST/UI no servidor.
@@ -32,7 +32,7 @@ Causas:
 
 ## 4. Aceite do companion
 
-Instalação limpa copia as sete pastas e configura endpoint/key sem executar tool. Exemplos passam contra servidor v1 e não citam tool removida. Hermes com `mcp_servers.atlas` descobre 27 names `mcp__atlas__atlas_*`.
+Instalação limpa copia a skill única (`atlas/`) e os scripts e configura endpoint/key sem executar tool. Exemplos passam contra servidor v1 e não citam tool removida. Hermes com `mcp_servers.atlas` descobre 27 names `mcp__atlas__atlas_*`.
 
 ## 5. Ciclo v4.3.0 — invariantes defensivos e matriz 1:1
 

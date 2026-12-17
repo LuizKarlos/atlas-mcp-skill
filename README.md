@@ -36,7 +36,7 @@ O harness edita `.mcp.json`, `~/.codex/config.toml` ou `config.yaml` sozinho. Vo
 
 ```bash
 # Node >=18
-npm install -g @cli_atlas/cli@4.4.0
+npm install -g @cli_atlas/cli@4.4.1
 
 export ATLAS_ENDPOINT=https://mcp.atlascommand.dev/mcp
 export ATLAS_TOKEN='<cole a raw_key exibida uma vez>'
@@ -109,7 +109,7 @@ Para conferir o recibo sem servidor, use o verificador offline do pacote do serv
 
 ## Compatibilidade `ATLAS_*` e legado
 
-`ATLAS_ENDPOINT` e `ATLAS_TOKEN` são as variáveis canônicas, e `atlas` é o único comando oficial. Instalações antigas que ainda definem `MEGABRAIN_ENDPOINT` / `MEGABRAIN_TOKEN` continuam funcionando: a CLI lê as novas primeiro e, se ausentes, cai silenciosamente nas antigas. O binário `megabrain` não é mais instalado — reinstale o pacote para obter `atlas`. As sete pastas de skill agora são `atlas-*`; o pacote npm segue `@cli_atlas/cli` e a superfície segue `atlas.*`.
+`ATLAS_ENDPOINT` e `ATLAS_TOKEN` são as variáveis canônicas, e `atlas` é o único comando oficial. Instalações antigas que ainda definem `MEGABRAIN_ENDPOINT` / `MEGABRAIN_TOKEN` continuam funcionando: a CLI lê as novas primeiro e, se ausentes, cai silenciosamente nas antigas. O binário `megabrain` não é mais instalado — reinstale o pacote para obter `atlas`. A skill instalada é uma só (`atlas/`, com `SKILL.md` + `references/`); o pacote npm segue `@cli_atlas/cli` e a superfície segue `atlas.*`.
 
 ---
 
@@ -119,7 +119,7 @@ Para conferir o recibo sem servidor, use o verificador offline do pacote do serv
 |---|---|---|
 | `401 Unauthorized` | Colou o hash da key, não a chave crua | Gere/rotacione no portal e cole a string `atlas_user_...` |
 | `404 Not Found` | Apontou para `https://app.atlascommand.dev` | Use `https://mcp.atlascommand.dev/mcp` |
-| Aparecem 26 tools | Pacote `4.0.0`/`4.0.1` (desatualizado) | `npm install -g @cli_atlas/cli@4.4.0` → 27 tools |
+| Aparecem 26 tools | Pacote `4.0.0`/`4.0.1` (desatualizado) | `npm install -g @cli_atlas/cli@4.4.1` → 27 tools |
 | Conecta mas nada acontece | Handshake não é uso | Peça uma tool de trabalho (`atlas.create_project`) |
 | `TRUST_ROOT_MISSING` | Servidor sem chave de verificador ativa | Operador: `register-verifier` (RUNBOOK do repo do servidor) |
 | `VERIFICATION_REQUIRED` | Submeteu resultado antes da verificação | Rode `request_verification`/`verify_and_attest` primeiro |
@@ -197,17 +197,13 @@ Suíte verde significa "os testes presentes passaram naquele snapshot". Nada al�
 
 ---
 
-## Sub-skills incluídas
+## Skill incluída
 
-| Sub-skill | Escopo |
+| Skill | Escopo |
 |---|---|
-| `atlas-orchestrate` | Fluxo completo: projeto, missão, claim, verify, submit, evidência |
-| `atlas-pipeline` | DAG acíclico em `atlas.create_mission` / `atlas.get_mission` |
-| `atlas-review` | `atlas.submit_task_review`; mesma conta, não dual-blind |
-| `atlas-audit` | `atlas.export_evidence`; ledger e receipts do servidor |
-| `atlas-context` | Upload de bytes; AST/OpenAPI no harness local |
-| `atlas-ui` | Visual/WCAG no harness local; não são tools MCP |
-| `atlas-surface` | Catálogo das 27 tools, identidade USER/ADMIN, transporte |
+| `atlas` | Skill única 4.4.1: 27 tools `atlas.*`, Red → Green, preflight local e fechamento terminal |
+
+O catálogo completo das 27 tools fica em `atlas/references/surface.md`; o playbook de verificação/atestação em `atlas/references/verification.md`.
 
 Contrato da superfície: 27 tools `atlas.*`, schema fechado, sem alias `atlas.*`. Identidade é a API key: conta `USER` opera projetos; conta `ADMIN` só gerencia keys e não lê conteúdo.
 
@@ -239,6 +235,6 @@ Rodam no harness. Não substituem `atlas.request_verification` nem `atlas.export
 
 ## Repositórios vinculados
 
-Este pacote e [`LuizKarlos/atlas`](https://github.com/LuizKarlos/atlas) (servidor MCP + portal em `https://app.atlascommand.dev`) são oficialmente vinculados: o pacote ensina as 27 tools `atlas.*` do servidor. Compatibilidade: `@cli_atlas/cli@4.4.0` ↔ servidor com 27 tools.
+Este pacote e [`LuizKarlos/atlas`](https://github.com/LuizKarlos/atlas) (servidor MCP + portal em `https://app.atlascommand.dev`) são oficialmente vinculados: o pacote ensina as 27 tools `atlas.*` do servidor. Compatibilidade: `@cli_atlas/cli@4.4.1` ↔ servidor com 27 tools.
 
 Este repositório não é o servidor. Para hospedar o seu, use o repositório `atlas`.

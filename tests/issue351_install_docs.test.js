@@ -9,7 +9,7 @@ const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
 test('INSTALL_NPM', () => {
   assert.match(readme, /Node >=18/);
-  assert.match(readme, /npm install -g @cli_atlas\/cli@4\.4\.0/);
+  assert.match(readme, /npm install -g @cli_atlas\/cli@4\.4\.1/);
   assert.match(readme, /ATLAS_ENDPOINT/);
   assert.match(readme, /atlas login/);
   assert.match(readme, /rollback por reinstalar versão anterior/i);
@@ -25,6 +25,6 @@ test('INSTALL_SCRIPTS', () => {
 });
 
 test('INSTALL_VERSION', () => {
-  assert.match(readme, /4\.4\.0/);
+  assert.match(readme, /4\.4\.1/);
   assert.match(readme, /atlas --version/);
 });

@@ -1,6 +1,6 @@
 ---
 name: atlas
-version: "4.4.0"
+version: "4.4.1"
 description: "Use when a change needs an Atlas receipt: verify, attest, export signed evidence."
 allowed-tools: ["*atlas*", "terminal"]
 ---

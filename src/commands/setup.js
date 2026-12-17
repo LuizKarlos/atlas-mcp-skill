@@ -5,15 +5,7 @@ import { fileURLToPath } from "node:url";
 import { checkHealth, listTools } from "../client.js";
 import { getEndpoint, getToken, validateEndpoint } from "../config.js";
 
-const SKILLS = [
-  "atlas-orchestrate",
-  "atlas-pipeline",
-  "atlas-review",
-  "atlas-audit",
-  "atlas-context",
-  "atlas-ui",
-  "atlas-surface"
-];
+const SKILLS = ["atlas"];
 
 // ponytail: synchronous copy and unary probe; upgrade to async workers when syncing >50 skills
 export async function run({ positionals = [], flags = {} } = {}) {
